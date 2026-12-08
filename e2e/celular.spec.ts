@@ -54,3 +54,25 @@ test('a coleção cabe na largura do celular, em duas colunas', async ({ page })
   expect(b.y).toBe(a.y); // lado a lado
   expect(b.x).toBeGreaterThan(a.x);
 });
+
+test('o botão + abre o cadastro em tela cheia; na lista de desejos, adiciona um desejo', async ({ page }) => {
+  await openApp(page, 'colecao');
+  await page.getByRole('button', { name: 'Adicionar jogo' }).tap();
+  const box = (await page.getByRole('dialog').boundingBox())!;
+  const viewport = page.viewportSize()!;
+  expect(Math.round(box.width)).toBe(viewport.width);
+  expect(Math.round(box.height)).toBe(viewport.height);
+  await page.getByRole('dialog').getByRole('button', { name: 'Fechar' }).tap();
+
+  await mainNav(page).getByRole('link', { name: 'Desejos' }).tap();
+  await page.getByRole('button', { name: 'Adicionar desejo' }).tap();
+  await page.getByRole('dialog').getByRole('button', { name: 'Preencher sem pesquisar' }).tap();
+  await expect(page.getByRole('dialog').getByLabel('Na lista de desejos (ainda não tenho)')).toBeChecked();
+});
+
+test('o "Comprei!" sobe de baixo, encostado na borda da tela', async ({ page }) => {
+  await openApp(page, 'wishlist');
+  await page.getByRole('button', { name: 'Comprei! Hollow Knight: Silksong' }).tap();
+  const box = (await page.getByRole('dialog').boundingBox())!;
+  expect(Math.round(box.y + box.height)).toBe(page.viewportSize()!.height);
+});

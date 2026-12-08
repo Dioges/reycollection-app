@@ -2,6 +2,7 @@
 // Os filtros da coleção e o modo grade/lista ficam aqui, e não na tela, para sobreviverem à troca de tela.
 import { useCallback, useEffect, useState } from 'react';
 import { AppShell } from '@/app/AppShell';
+import { GameActionsProvider } from '@/forms/GameActionsProvider';
 import { useView } from '@/app/routes';
 import { NO_FILTERS } from '@/lib/collection';
 import { Colecao, type Layout } from '@/views/Colecao';
@@ -30,20 +31,22 @@ export default function App() {
   }, []);
 
   return (
-    <AppShell view={view}>
-      {view === 'inicio' && <Inicio />}
-      {view === 'colecao' && (
-        <Colecao
-          filters={filters}
-          onFiltersChange={setFilters}
-          layout={layout}
-          onLayoutChange={setLayout}
-          focusSearch={focusSearch}
-          onSearchFocused={searchFocused}
-        />
-      )}
-      {view === 'wishlist' && <Desejos />}
-      {view === 'numeros' && <Numeros />}
-    </AppShell>
+    <GameActionsProvider>
+      <AppShell view={view}>
+        {view === 'inicio' && <Inicio />}
+        {view === 'colecao' && (
+          <Colecao
+            filters={filters}
+            onFiltersChange={setFilters}
+            layout={layout}
+            onLayoutChange={setLayout}
+            focusSearch={focusSearch}
+            onSearchFocused={searchFocused}
+          />
+        )}
+        {view === 'wishlist' && <Desejos />}
+        {view === 'numeros' && <Numeros />}
+      </AppShell>
+    </GameActionsProvider>
   );
 }

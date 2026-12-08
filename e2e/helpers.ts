@@ -4,6 +4,10 @@ import { fileURLToPath } from 'node:url';
 import { expect, test as base, type Page } from '@playwright/test';
 
 const MOCK = fileURLToPath(new URL('./fixtures/mock-supabase.js', import.meta.url));
+// Capas de mentira: nenhum teste depende da internet (nem da IGDB, nem do TheGamesDB).
+const COVER_SVG =
+  '<svg xmlns="http://www.w3.org/2000/svg" width="264" height="374"><rect width="264" height="374" fill="#345"/></svg>';
+const COVER_HOSTS = ['https://images.igdb.com/**', 'https://cdn.thegamesdb.net/**', 'https://cdn2.steamgriddb.com/**'];
 
 export const test = base.extend<{ allowedErrors: RegExp[] }>({
   // Erros do console que o teste espera (expressões regulares).
@@ -15,6 +19,8 @@ export const test = base.extend<{ allowedErrors: RegExp[] }>({
       if (message.type() === 'error' && !allowedErrors.some((pattern) => pattern.test(message.text())))
         errors.push(message.text());
     });
+    for (const host of COVER_HOSTS)
+      await page.route(host, (route) => route.fulfill({ contentType: 'image/svg+xml', body: COVER_SVG }));
     page.on('dialog', (dialog) => {
       errors.push(`janela inesperada: ${dialog.message()}`);
       void dialog.dismiss();
@@ -78,3 +84,32 @@ export const remoteGame = async (page: Page, id: string) => (await remoteGames(p
 
 // Títulos dos cartões na ordem da tela.
 export const cardTitles = (page: Page) => page.getByTestId('cartao-jogo').getByRole('heading').allTextContents();
+
+// Respostas da função igdb para os testes (window.MOCK_INVOKE no Supabase simulado).
+export const mockSearch = (page: Page, games: unknown[]) =>
+  page.evaluate((list) => {
+    (window as unknown as { MOCK_INVOKE: unknown }).MOCK_INVOKE = async (body: { action: string }) => ({
+      error: null,
+      data: body.action === 'search' ? { games: list } : { platforms: [], genres: [], themes: [] },
+    });
+  }, games);
+
+// Simula a volta para a aba (o app busca alterações de outros dispositivos).
+export const backToTab = (page: Page) =>
+  page.evaluate(() => {
+    Object.defineProperty(document, 'visibilityState', { value: 'visible', configurable: true });
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+
+// A janela aberta (formulário ou "Comprei!").
+export const dialog = (page: Page) => page.getByRole('dialog');
+
+// Abre o cadastro e pula a pesquisa na IGDB.
+export async function openManualForm(page: Page) {
+  await page.getByRole('button', { name: 'Adicionar jogo' }).click();
+  await dialog(page).getByRole('button', { name: 'Preencher sem pesquisar' }).click();
+}
+
+// Abre a edição de um jogo pelo cartão.
+export const openCard = (page: Page, title: string) =>
+  page.getByRole('button', { name: new RegExp(`^Editar (jogo|desejo): ${title}$`) }).click();

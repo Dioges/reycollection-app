@@ -3,12 +3,14 @@ import { GameCover } from '@/components/GameCover';
 import { PlatformDot } from '@/components/PlatformDot';
 import { money } from '@/lib/format';
 import type { Overview } from '@/lib/collection';
+import { useGameActions } from '@/forms/gameActions';
 import { useFinishGame } from './useFinishGame';
 
 const date = (iso: string) => iso.split('-').reverse().join('/');
 
 export function JogandoAgora({ summary }: { summary: Overview }) {
   const finish = useFinishGame();
+  const actions = useGameActions();
   const [game, ...others] = summary.playing;
   if (!game) return null;
   const details = [game.genre, game.date && `Comprado em ${date(game.date)}`, game.price > 0 && money(game.price)];
@@ -40,13 +42,20 @@ export function JogandoAgora({ summary }: { summary: Overview }) {
             </span>
           ))}
         </p>
-        <div className="mt-auto pt-1">
+        <div className="mt-auto flex flex-wrap gap-2 pt-1">
           <button
             type="button"
             onClick={() => void finish(game)}
             className="h-11 rounded-[10px] bg-rail px-4 text-[13px] font-semibold text-white hover:bg-rail-active md:h-10 md:text-sm"
           >
             Marcar como finalizado
+          </button>
+          <button
+            type="button"
+            onClick={() => actions.edit(game)}
+            className="h-11 rounded-[10px] border border-line-strong bg-surface px-4 text-[13px] text-ink hover:bg-page md:h-10 md:text-sm"
+          >
+            Editar
           </button>
         </div>
       </div>
