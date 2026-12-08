@@ -3,7 +3,6 @@
 import { type FormEvent, useEffect, useId, useRef, useState } from 'react';
 import { useCollection, useCollectionStore } from '@/data/useCollection';
 import { todayLocal } from '@/lib/format';
-import { coverSrc, hasCover, sourceLabel } from '@/lib/model';
 import { type Game, STATUSES } from '@/lib/types';
 import {
   buildGame,
@@ -19,6 +18,7 @@ import {
   platformGroups,
   withStatus,
 } from './gameForm';
+import { CoverPicker } from './CoverPicker';
 import { IgdbSearch } from './IgdbSearch';
 import { Modal } from './Modal';
 import { BUTTON, BUTTON_PRIMARY, INPUT, LABEL } from './styles';
@@ -27,12 +27,14 @@ export function GameDialog({
   mode,
   game,
   wishlist = false,
+  searchCover = false,
   onClose,
   onDelete,
 }: {
   mode: 'add' | 'edit';
   game: Game | null;
   wishlist?: boolean;
+  searchCover?: boolean; // edição que já abre buscando a capa
   onClose: () => void;
   onDelete: (game: Game) => void;
 }) {
@@ -63,8 +65,6 @@ export function GameDialog({
   const built = buildGame(values, cover, game, 0, () => 0); // só para comparar; o de verdade é montado ao salvar
   const key = duplicateKey(built);
   const warning = confirmed?.key === key ? confirmed.text : '';
-  const src = coverSrc(cover, 't_cover_small_2x');
-  const coverFrom = hasCover({ coverImage: cover.coverImage }) ? 'IGDB' : sourceLabel(cover.coverSource);
   const heading = mode === 'edit' ? (game?.wishlist ? 'Editar desejo' : 'Editar jogo') : 'Adicionar jogo';
   const submitLabel = warning
     ? mode === 'add'
@@ -139,29 +139,13 @@ export function GameDialog({
       ) : (
         <form onSubmit={submit} className="flex flex-col">
           <div className="flex flex-col gap-4 p-5 md:p-6">
-            <div className="flex items-center gap-4">
-              {src ? (
-                <img src={src} alt="Capa escolhida" className="h-24 w-[72px] shrink-0 rounded-lg object-cover" />
-              ) : (
-                <span className="grid h-24 w-[72px] shrink-0 place-items-center rounded-lg bg-line text-center text-[11px] text-muted">
-                  Sem capa
-                </span>
-              )}
-              <div className="flex flex-col items-start gap-2">
-                <p data-testid="capa-status" className="text-[13px] text-muted">
-                  {src ? `Capa: ${coverFrom}.` : 'Sem capa, o jogo usa uma capa gerada com as cores dele.'}
-                </p>
-                {src && (
-                  <button
-                    type="button"
-                    onClick={() => setCover({ ...cover, coverImage: null, coverUrl: null, coverSource: null })}
-                    className={BUTTON}
-                  >
-                    Remover capa
-                  </button>
-                )}
-              </div>
-            </div>
+            <CoverPicker
+              title={values.title}
+              cover={cover}
+              onChange={setCover}
+              titleRef={titleRef}
+              autoSearch={searchCover}
+            />
 
             <label className={LABEL}>
               Título

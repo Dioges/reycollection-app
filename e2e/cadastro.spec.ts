@@ -214,7 +214,8 @@ test('remover a capa volta para a capa gerada', async ({ page }) => {
   await form.getByRole('button', { name: 'Pesquisar', exact: true }).click();
   await form.getByRole('button', { name: 'Usar Astral Chain' }).click();
   await form.getByRole('button', { name: 'Remover capa' }).click();
-  await expect(form.getByTestId('capa-status')).toHaveText('Sem capa, o jogo usa uma capa gerada com as cores dele.');
+  await expect(form.getByTestId('capa-status')).toHaveText('Capa removida. Salve para gravar.');
+  await expect(form.getByRole('img', { name: 'Capa escolhida' })).toHaveCount(0);
   await form.getByRole('button', { name: 'Adicionar à coleção' }).click();
   await expect(dialog(page)).toHaveCount(0);
   // O vínculo com a IGDB continua (a capa pode ser buscada de novo depois).

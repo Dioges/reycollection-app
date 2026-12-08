@@ -1,6 +1,6 @@
 // Avatar que abre a janela "Sua conta". Na conta anônima mostra "R" e convida a salvar a coleção.
 import { useCollection } from '@/data/useCollection';
-import { setAccountOpen } from './accountState';
+import { openPanel } from '@/app/panels';
 
 export function AccountButton({ className = '' }: { className?: string }) {
   const { account } = useCollection();
@@ -12,7 +12,7 @@ export function AccountButton({ className = '' }: { className?: string }) {
       aria-haspopup="dialog"
       aria-label={label}
       title={label}
-      onClick={() => setAccountOpen(true)}
+      onClick={() => openPanel('conta')}
       className={`grid size-11 shrink-0 place-items-center rounded-full ${className}`}
     >
       <span

@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { normalizeGame } from '@/lib/model';
 import type { Game } from '@/lib/types';
 import {
+  coverDetails,
+  withChosenCover,
   buildGame,
   canToggleWishlist,
   duplicateOf,
@@ -177,5 +179,40 @@ describe('jogo repetido', () => {
   it('na edição, só avisa se título, plataforma ou mídia mudaram', () => {
     const old = candidate({});
     expect(duplicateOf(list, { ...old, notes: 'nova nota' }, old)).toBeNull();
+  });
+});
+
+describe('busca de capa', () => {
+  const linked = { igdbId: 7, coverImage: 'co1', coverUrl: null, coverSource: null, sources: { tgdb: 3 } };
+
+  it('capa da IGDB: um jogo vinculado mantém o vínculo; um sem vínculo ganha o do resultado', () => {
+    const result = { id: 99, name: 'Remaster', coverImage: 'co2' };
+    expect(withChosenCover(linked, result)).toEqual({ ...linked, coverImage: 'co2' });
+    expect(withChosenCover({ ...linked, igdbId: null }, result).igdbId).toBe(99);
+  });
+
+  it('capa de outra fonte tira a da IGDB e guarda o id daquela fonte', () => {
+    const result = { id: 55, name: 'X', source: 'sgdb', coverUrl: 'https://cdn2.steamgriddb.com/x.png' };
+    expect(withChosenCover(linked, result)).toEqual({
+      igdbId: 7,
+      coverImage: null,
+      coverUrl: 'https://cdn2.steamgriddb.com/x.png',
+      coverSource: 'sgdb',
+      sources: { tgdb: 3, sgdb: 55 },
+    });
+  });
+
+  it('detalhes mostram ano, plataformas e a fonte com o autor', () => {
+    expect(
+      coverDetails({
+        id: 1,
+        name: 'A',
+        first_release_date: 1700000000,
+        platforms: ['PC'],
+        source: 'sgdb',
+        author: 'Ana',
+      }),
+    ).toBe('2023 · PC · SteamGridDB, por Ana');
+    expect(coverDetails({ id: 1, name: 'A' })).toBe('IGDB');
   });
 });

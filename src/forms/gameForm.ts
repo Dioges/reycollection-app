@@ -34,6 +34,36 @@ export interface CoverState {
 
 export const NO_COVER: CoverState = { igdbId: null, coverImage: null, coverUrl: null, coverSource: null, sources: {} };
 
+// Usa a capa de um resultado da busca de capas. Um jogo já vinculado à IGDB mantém o vínculo (a capa pode ser de
+// outra edição); um sem vínculo passa a ter o do resultado da IGDB. Uma capa de outra fonte tira a da IGDB e guarda
+// o id do jogo naquela fonte (coverFields).
+export function withChosenCover(cover: CoverState, result: SearchResult): CoverState {
+  const fields = coverFields(result, cover);
+  if (fields.coverSource === null) {
+    return {
+      ...cover,
+      igdbId: fields.igdbId,
+      coverImage: fields.coverImage ?? null,
+      coverUrl: null,
+      coverSource: null,
+    };
+  }
+  return {
+    ...cover,
+    coverImage: null,
+    coverUrl: fields.coverUrl ?? null,
+    coverSource: fields.coverSource,
+    sources: fields.sources,
+  };
+}
+
+// "2023 · PS5, PC · SteamGridDB, por Fulano": o que ajuda a escolher entre capas parecidas.
+export function coverDetails(result: SearchResult): string {
+  const year = result.first_release_date ? new Date(result.first_release_date * 1000).getUTCFullYear() : '';
+  const credit = result.author ? `${sourceLabel(result.source)}, por ${result.author}` : sourceLabel(result.source);
+  return [year, (result.platforms || []).join(', '), credit].filter(Boolean).join(' · ');
+}
+
 export function initialValues(game: Game | null, mode: FormMode, today: string, wishlist = false): FormValues {
   return {
     title: game?.title ?? '',

@@ -1,22 +1,23 @@
 // Casca do app: navegação (barra de ícones no computador, abas no celular), conteúdo da tela,
 // linha de estado do salvamento e o aviso rápido.
 import { lazy, type ReactNode, Suspense, useEffect } from 'react';
-import { setAccountOpen, useAccountOpen } from '@/account/accountState';
 import { Icon } from '@/components/Icon';
 import { useCollection } from '@/data/useCollection';
 import { useGameActions } from '@/forms/gameActions';
 import { BottomTabs } from './BottomTabs';
 import { NavRail } from './NavRail';
+import { closePanel, usePanel } from './panels';
 import { VIEW_INFO, type View } from './routes';
 import { Toast } from './Toast';
 
-// Baixada só quando alguém abre a conta pela primeira vez.
+// Baixadas só quando alguém abre a janela pela primeira vez.
 const AccountDialog = lazy(() => import('@/account/AccountDialog').then((m) => ({ default: m.AccountDialog })));
+const CoversDialog = lazy(() => import('@/covers/CoversDialog').then((m) => ({ default: m.CoversDialog })));
 
 export function AppShell({ view, children }: { view: View; children: ReactNode }) {
   const { saveStatus } = useCollection();
   const actions = useGameActions();
-  const accountOpen = useAccountOpen();
+  const panel = usePanel();
   const addLabel = view === 'wishlist' ? 'Adicionar desejo' : 'Adicionar jogo';
 
   useEffect(() => {
@@ -59,7 +60,10 @@ export function AppShell({ view, children }: { view: View; children: ReactNode }
       </button>
       <BottomTabs view={view} />
       <Toast />
-      <Suspense>{accountOpen && <AccountDialog onClose={() => setAccountOpen(false)} />}</Suspense>
+      <Suspense>
+        {panel === 'conta' && <AccountDialog onClose={closePanel} />}
+        {panel === 'capas' && <CoversDialog onClose={closePanel} />}
+      </Suspense>
     </div>
   );
 }

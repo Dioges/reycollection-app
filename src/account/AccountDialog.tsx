@@ -3,6 +3,7 @@
 import type { Provider } from '@supabase/supabase-js';
 import { type ReactNode, useEffect, useId, useRef, useState } from 'react';
 import type { AuthMode, CollectionStore } from '@/data/collectionStore';
+import { openPanel } from '@/app/panels';
 import { useCollection, useCollectionStore } from '@/data/useCollection';
 import { Modal } from '@/forms/Modal';
 import { BUTTON, BUTTON_PRIMARY } from '@/forms/styles';
@@ -302,6 +303,13 @@ export function AccountDialog({ onClose }: { onClose: () => void }) {
                 </span>
                 Importar coleção
                 <small className="ml-auto text-xs font-normal text-muted">JSON ou CSV do GameEye</small>
+              </button>
+              <button type="button" onClick={() => openPanel('capas')} className={OPTION}>
+                <span aria-hidden="true" className={MARK}>
+                  ▣
+                </span>
+                Buscar capas que faltam
+                <small className="ml-auto text-xs font-normal text-muted">IGDB e TheGamesDB</small>
               </button>
               <input
                 ref={fileInput}

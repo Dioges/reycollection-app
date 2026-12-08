@@ -5,7 +5,7 @@ import type { Game } from '@/lib/types';
 
 export interface GameActions {
   add: (wishlist?: boolean) => void;
-  edit: (game: Game) => void;
+  edit: (game: Game, options?: { searchCover?: boolean }) => void; // searchCover: já abre buscando a capa
   buy: (game: Game) => void;
 }
 

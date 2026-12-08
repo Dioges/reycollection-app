@@ -11,7 +11,7 @@ const PurchaseDialog = lazy(() => import('./PurchaseDialog').then((m) => ({ defa
 
 type Request =
   | { mode: 'add'; wishlist: boolean; id: number }
-  | { mode: 'edit'; game: Game; id: number }
+  | { mode: 'edit'; game: Game; searchCover: boolean; id: number }
   | { mode: 'buy'; game: Game; id: number };
 
 let requestCount = 0;
@@ -24,7 +24,8 @@ export function GameActionsProvider({ children }: { children: ReactNode }) {
   const actions = useMemo<GameActions>(
     () => ({
       add: (wishlist = false) => setRequest({ mode: 'add', wishlist, id: ++requestCount }),
-      edit: (game) => setRequest({ mode: 'edit', game, id: ++requestCount }),
+      edit: (game, options) =>
+        setRequest({ mode: 'edit', game, searchCover: Boolean(options?.searchCover), id: ++requestCount }),
       buy: (game) => setRequest({ mode: 'buy', game, id: ++requestCount }),
     }),
     [],
@@ -69,6 +70,7 @@ export function GameActionsProvider({ children }: { children: ReactNode }) {
             mode={request.mode}
             game={request.mode === 'edit' ? request.game : null}
             wishlist={request.mode === 'add' && request.wishlist}
+            searchCover={request.mode === 'edit' && request.searchCover}
             onClose={close}
             onDelete={(game) => void remove(game)}
           />
