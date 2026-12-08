@@ -1,11 +1,12 @@
 // Tela "Minha coleção": jogo em destaque, busca, filtros, ordenação e os jogos em grade ou em lista.
 // Os filtros moram no App (sobrevivem à troca de tela); aqui só são lidos e alterados.
-import { useEffect, useId, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useId, useRef, useState } from 'react';
 import { GameCard } from '@/components/GameCard';
 import { Icon } from '@/components/Icon';
 import { AddButton, PageHeader } from '@/components/PageHeader';
 import { useCollection } from '@/data/useCollection';
 import { useGameActions } from '@/forms/gameActions';
+import { allSelected, toggleAll } from '@/lib/bulk';
 import {
   type CollectionFilters,
   genreOptions,
@@ -21,6 +22,9 @@ import type { Status } from '@/lib/types';
 import { JogandoAgora } from './JogandoAgora';
 
 export type Layout = 'grade' | 'lista';
+
+// A barra da seleção em lote só é baixada quando alguém entra no modo de seleção.
+const SelectionBar = lazy(() => import('./SelectionBar').then((m) => ({ default: m.SelectionBar })));
 
 const STATUS_TABS: [Status | '', string][] = [
   ['', 'Todos'],
@@ -48,6 +52,19 @@ export function Colecao({ filters, onFiltersChange, layout, onLayoutChange, focu
   const search = useRef<HTMLInputElement>(null);
   const [panelOpen, setPanelOpen] = useState(false);
   const panelId = useId();
+  // Modo de seleção em lote: null = desligado; senão, os ids marcados. Sair da tela desliga (o estado é daqui).
+  const [selection, setSelection] = useState<Set<string> | null>(null);
+  const selecting = selection !== null;
+
+  // Esc sai da seleção, mas não quando o Esc é para fechar uma janela aberta.
+  useEffect(() => {
+    if (!selecting) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && !document.querySelector('dialog[open]')) setSelection(null);
+    };
+    addEventListener('keydown', onKey);
+    return () => removeEventListener('keydown', onKey);
+  }, [selecting]);
 
   useEffect(() => {
     if (!focusSearch) return;
@@ -65,6 +82,16 @@ export function Colecao({ filters, onFiltersChange, layout, onLayoutChange, focu
   };
   const set = (change: Partial<CollectionFilters>) => onFiltersChange({ ...f, ...change });
   const visible = visibleGames(games, f);
+  const visibleIds = visible.map((g) => g.id);
+  // Só os jogos marcados que ainda estão na coleção (um jogo excluído em outra aba some da seleção).
+  const selectedGames = selection ? games.filter((g) => selection.has(g.id) && !g.wishlist) : [];
+  const toggle = (id: string) =>
+    setSelection((current) => {
+      const next = new Set(current);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
   const summary = overview(games);
   const panelFilters = [f.platform, f.genre, f.media].filter(Boolean).length;
   const filtered = panelFilters > 0 || f.status !== '' || f.query.trim() !== '';
@@ -164,6 +191,17 @@ export function Colecao({ filters, onFiltersChange, layout, onLayoutChange, focu
         </div>
 
         <div className="ml-auto flex items-center gap-2">
+          <button
+            type="button"
+            aria-label="Selecionar jogos"
+            title="Selecionar jogos para trocar a plataforma"
+            aria-pressed={selecting}
+            disabled={!summary.total}
+            onClick={() => setSelection(selecting ? null : new Set())}
+            className="grid size-11 place-items-center rounded-[10px] border border-line-strong bg-surface text-ink disabled:opacity-50 aria-pressed:border-rail aria-pressed:bg-rail aria-pressed:text-accent md:size-[38px]"
+          >
+            <Icon name="selecionar" className="size-[18px]" />
+          </button>
           <select
             aria-label="Ordenar"
             value={f.sort}
@@ -203,7 +241,12 @@ export function Colecao({ filters, onFiltersChange, layout, onLayoutChange, focu
         >
           {visible.map((game) => (
             <li key={game.id} className="min-w-0">
-              <GameCard game={game} layout={layout} onOpen={() => actions.edit(game)} />
+              <GameCard
+                game={game}
+                layout={layout}
+                selected={selection ? selection.has(game.id) : undefined}
+                onOpen={() => (selection ? toggle(game.id) : actions.edit(game))}
+              />
             </li>
           ))}
         </ul>
@@ -227,6 +270,22 @@ export function Colecao({ filters, onFiltersChange, layout, onLayoutChange, focu
             )}
           </div>
         )
+      )}
+      {selection && (
+        <>
+          {/* Espaço no fim da página para a barra não cobrir os últimos jogos. */}
+          <div aria-hidden="true" className="h-32 md:h-16" />
+          <Suspense>
+            <SelectionBar
+              selected={selectedGames}
+              allVisible={allSelected(selection, visibleIds)}
+              games={games}
+              onToggleAll={() => setSelection(toggleAll(selection, visibleIds))}
+              onDone={() => setSelection(null)}
+              onCancel={() => setSelection(null)}
+            />
+          </Suspense>
+        </>
       )}
     </>
   );

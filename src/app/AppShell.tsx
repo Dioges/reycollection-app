@@ -1,6 +1,7 @@
 // Casca do app: navegação (barra de ícones no computador, abas no celular), conteúdo da tela,
 // linha de estado do salvamento e o aviso rápido.
-import { useEffect, type ReactNode } from 'react';
+import { lazy, type ReactNode, Suspense, useEffect } from 'react';
+import { setAccountOpen, useAccountOpen } from '@/account/accountState';
 import { Icon } from '@/components/Icon';
 import { useCollection } from '@/data/useCollection';
 import { useGameActions } from '@/forms/gameActions';
@@ -9,9 +10,13 @@ import { NavRail } from './NavRail';
 import { VIEW_INFO, type View } from './routes';
 import { Toast } from './Toast';
 
+// Baixada só quando alguém abre a conta pela primeira vez.
+const AccountDialog = lazy(() => import('@/account/AccountDialog').then((m) => ({ default: m.AccountDialog })));
+
 export function AppShell({ view, children }: { view: View; children: ReactNode }) {
   const { saveStatus } = useCollection();
   const actions = useGameActions();
+  const accountOpen = useAccountOpen();
   const addLabel = view === 'wishlist' ? 'Adicionar desejo' : 'Adicionar jogo';
 
   useEffect(() => {
@@ -20,7 +25,7 @@ export function AppShell({ view, children }: { view: View; children: ReactNode }
   }, [view]);
 
   return (
-    <div className="min-h-dvh md:pl-[76px]">
+    <div className="group/app min-h-dvh md:pl-[76px]">
       <a
         href="#conteudo"
         onClick={(event) => {
@@ -48,12 +53,13 @@ export function AppShell({ view, children }: { view: View; children: ReactNode }
         type="button"
         aria-label={addLabel}
         onClick={() => actions.add(view === 'wishlist')}
-        className="fixed right-4 bottom-[calc(72px+env(safe-area-inset-bottom))] z-30 grid size-14 place-items-center rounded-[18px] bg-rail text-accent shadow-[0_10px_24px_rgba(17,21,28,.35)] md:hidden"
+        className="fixed right-4 bottom-[calc(72px+env(safe-area-inset-bottom))] z-30 grid size-14 place-items-center rounded-[18px] bg-rail text-accent shadow-[0_10px_24px_rgba(17,21,28,.35)] group-has-[[data-selecao]]/app:hidden md:hidden"
       >
         <Icon name="mais" className="size-7" />
       </button>
       <BottomTabs view={view} />
       <Toast />
+      <Suspense>{accountOpen && <AccountDialog onClose={() => setAccountOpen(false)} />}</Suspense>
     </div>
   );
 }

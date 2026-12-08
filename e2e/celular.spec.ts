@@ -76,3 +76,26 @@ test('o "Comprei!" sobe de baixo, encostado na borda da tela', async ({ page }) 
   const box = (await page.getByRole('dialog').boundingBox())!;
   expect(Math.round(box.y + box.height)).toBe(page.viewportSize()!.height);
 });
+
+test('a conta abre pelo avatar da tela inicial, subindo de baixo', async ({ page }) => {
+  await openApp(page);
+  const avatar = page.getByRole('button', { name: 'Sua conta: Pessoa Teste' });
+  const target = (await avatar.boundingBox())!;
+  expect(target.height).toBeGreaterThanOrEqual(44);
+  await avatar.tap();
+  const box = (await page.getByRole('dialog').boundingBox())!;
+  expect(Math.round(box.y + box.height)).toBe(page.viewportSize()!.height);
+});
+
+test('a barra da seleção fica acima das abas e esconde o botão +', async ({ page }) => {
+  await openApp(page, 'colecao');
+  await page.getByRole('button', { name: 'Selecionar jogos' }).tap();
+  const bar = page.getByRole('region', { name: 'Jogos selecionados' });
+  await expect(page.getByRole('button', { name: 'Adicionar jogo' })).toBeHidden();
+  const barBox = (await bar.boundingBox())!;
+  const tabsBox = (await mainNav(page).boundingBox())!;
+  expect(Math.round(barBox.y + barBox.height)).toBe(Math.round(tabsBox.y));
+  expect(Math.round(barBox.width)).toBe(page.viewportSize()!.width);
+  await bar.getByRole('button', { name: 'Cancelar seleção' }).tap();
+  await expect(page.getByRole('button', { name: 'Adicionar jogo' })).toBeVisible();
+});

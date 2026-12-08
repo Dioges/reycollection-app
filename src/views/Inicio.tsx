@@ -1,5 +1,6 @@
 // Tela inicial: resumo da coleção, jogos adicionados por último, plataformas e os desejos no radar.
 import type { ReactNode } from 'react';
+import { AccountButton } from '@/account/AccountButton';
 import { ThemeToggle } from '@/app/ThemeToggle';
 import { BarList } from '@/components/Charts';
 import { GameCover } from '@/components/GameCover';
@@ -8,10 +9,9 @@ import { PlatformDot } from '@/components/PlatformDot';
 import { useCollection } from '@/data/useCollection';
 import { useGameActions } from '@/forms/gameActions';
 import { overview, wishes } from '@/lib/collection';
-import { money } from '@/lib/format';
+import { money, plural } from '@/lib/format';
 import { BuyButton } from './BuyButton';
 
-const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 const MAX_PLATFORMS = 6;
 const LINK = 'shrink-0 py-2.5 text-[13px] text-muted hover:text-ink md:py-0';
 
@@ -87,7 +87,10 @@ export function Inicio() {
   return (
     <>
       <PageHeader title={firstName ? `Olá, ${firstName}` : 'Olá'} subtitle="Sua coleção hoje.">
-        <ThemeToggle className="-mt-1 grid size-11 place-items-center self-start rounded-xl text-muted hover:bg-line md:hidden" />
+        <div className="-mt-1 flex items-center gap-1 self-start md:hidden">
+          <ThemeToggle className="grid size-11 place-items-center rounded-xl text-muted hover:bg-line" />
+          <AccountButton className="hover:bg-line" />
+        </div>
         <AddButton onClick={() => actions.add()}>Adicionar jogo</AddButton>
       </PageHeader>
 
