@@ -3,11 +3,10 @@ import { BarList, type ChartItem, ColumnChart } from '@/components/Charts';
 import { PageHeader } from '@/components/PageHeader';
 import { PlatformDot } from '@/components/PlatformDot';
 import { useCollection } from '@/data/useCollection';
-import { money, todayLocal } from '@/lib/format';
+import { money, plural, todayLocal } from '@/lib/format';
 import { collectionStats, describeMonths, type Group, NO_DATE } from '@/lib/stats';
 import type { ReactNode } from 'react';
 
-const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 const games = (g: Group) => plural(g.count, 'jogo', 'jogos');
 const decimal = (n: number) => n.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 // "R$ 1.399" no gráfico (sem centavos, cabe na coluna); o valor exato fica na dica.

@@ -49,6 +49,13 @@ const PATHS = {
   ),
   lista: <path d="M9 6.5h11M9 12h11M9 17.5h11M4.5 6.5h.01M4.5 12h.01M4.5 17.5h.01" />,
   filtros: <path d="M4 6.5h16M7 12h10M10.5 17.5h3" />,
+  selecionar: (
+    <>
+      <rect x="4" y="4" width="16" height="16" rx="3.5" />
+      <path d="m8.5 12.2 2.4 2.4 4.6-5" />
+    </>
+  ),
+  check: <path d="m6 12.5 4 4 8-9" />,
 } satisfies Record<string, ReactNode>;
 
 export type IconName = keyof typeof PATHS;

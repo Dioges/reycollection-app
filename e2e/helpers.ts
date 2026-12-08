@@ -34,17 +34,19 @@ export { expect };
 export interface OpenOptions {
   games?: unknown[]; // substitui a coleção inicial do banco simulado
   offline?: boolean; // o banco não responde
+  user?: 'anonymous' | 'none'; // sessão anônima, ou primeira visita (sem sessão); sem isto, a conta "Pessoa Teste"
 }
 
 // Abre o app numa tela, com o Supabase simulado, e espera a coleção carregar.
-export async function openApp(page: Page, view = 'inicio', { games, offline }: OpenOptions = {}) {
+export async function openApp(page: Page, view = 'inicio', { games, offline, user }: OpenOptions = {}) {
   await page.addInitScript(
-    ({ games, offline }) => {
+    ({ games, offline, user }) => {
       const w = window as unknown as Record<string, unknown>;
       if (games) w.MOCK_GAMES = games;
       if (offline) w.MOCK_OFFLINE = true;
+      if (user) w.MOCK_USER = user;
     },
-    { games, offline },
+    { games, offline, user },
   );
   // Depois das opções: o simulado lê MOCK_GAMES assim que carrega (os scripts rodam na ordem de registro).
   await page.addInitScript({ path: MOCK });
@@ -113,3 +115,7 @@ export async function openManualForm(page: Page) {
 // Abre a edição de um jogo pelo cartão.
 export const openCard = (page: Page, title: string) =>
   page.getByRole('button', { name: new RegExp(`^Editar (jogo|desejo): ${title}$`) }).click();
+
+// Abre a janela "Sua conta" pelo avatar (na barra de ícones no computador; na tela inicial no celular).
+// getByRole ignora o que está escondido (display: none), então acha só o avatar visível.
+export const openAccount = (page: Page) => page.getByRole('button', { name: /^Sua conta/ }).click();

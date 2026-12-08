@@ -32,3 +32,6 @@ export function joinWithinLimit(names: readonly string[], max: number): string {
   }
   return text;
 }
+
+// "1 jogo", "3 jogos": o número com a palavra no singular ou no plural.
+export const plural = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`;
