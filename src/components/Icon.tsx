@@ -33,6 +33,22 @@ const PATHS = {
   ),
   lua: <path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z" />,
   mais: <path d="M12 5v14M5 12h14" />,
+  busca: (
+    <>
+      <circle cx="11" cy="11" r="6.5" />
+      <path d="m20.5 20.5-4.8-4.8" />
+    </>
+  ),
+  grade: (
+    <>
+      <rect x="4" y="4" width="6.5" height="6.5" rx="1" />
+      <rect x="13.5" y="4" width="6.5" height="6.5" rx="1" />
+      <rect x="4" y="13.5" width="6.5" height="6.5" rx="1" />
+      <rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1" />
+    </>
+  ),
+  lista: <path d="M9 6.5h11M9 12h11M9 17.5h11M4.5 6.5h.01M4.5 12h.01M4.5 17.5h.01" />,
+  filtros: <path d="M4 6.5h16M7 12h10M10.5 17.5h3" />,
 } satisfies Record<string, ReactNode>;
 
 export type IconName = keyof typeof PATHS;

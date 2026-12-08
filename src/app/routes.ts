@@ -8,8 +8,8 @@ export type View = (typeof VIEWS)[number];
 // label: nome curto (abas do celular); title: título da página.
 export const VIEW_INFO: Record<View, { label: string; title: string }> = {
   inicio: { label: 'Início', title: 'Visão geral' },
-  colecao: { label: 'Coleção', title: 'Coleção' },
-  wishlist: { label: 'Desejos', title: 'Desejos' },
+  colecao: { label: 'Coleção', title: 'Minha coleção' },
+  wishlist: { label: 'Desejos', title: 'Lista de desejos' },
   numeros: { label: 'Números', title: 'Seus números' },
 };
 

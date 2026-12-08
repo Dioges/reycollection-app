@@ -3,14 +3,14 @@ import { expect, mainNav, openApp, test } from './helpers.ts';
 
 test('abre cada tela pela barra de ícones e marca a atual', async ({ page }) => {
   await openApp(page);
-  await expect(page.getByRole('heading', { level: 1, name: 'Visão geral' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Olá, Pessoa' })).toBeVisible();
   await expect(page).toHaveTitle('Visão geral · Rey Collection');
 
   for (const [link, title, hash] of [
-    ['Coleção', 'Coleção', '#colecao'],
-    ['Desejos', 'Desejos', '#wishlist'],
+    ['Coleção', 'Minha coleção', '#colecao'],
+    ['Desejos', 'Lista de desejos', '#wishlist'],
     ['Números', 'Seus números', '#numeros'],
-    ['Início', 'Visão geral', '#inicio'],
+    ['Início', 'Olá, Pessoa', '#inicio'],
   ]) {
     await mainNav(page).getByRole('link', { name: link }).click();
     await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible();
@@ -19,11 +19,13 @@ test('abre cada tela pela barra de ícones e marca a atual', async ({ page }) =>
   }
 });
 
-test('mostra quantos jogos cada tela vai listar', async ({ page }) => {
+test('coleção e lista de desejos separam os jogos', async ({ page }) => {
   await openApp(page, 'colecao');
-  await expect(page.getByText('7 jogos na coleção')).toBeVisible();
+  await expect(page.getByTestId('contagem')).toHaveText('7 jogos');
+  await expect(page.getByTestId('cartao-jogo')).toHaveCount(7);
   await mainNav(page).getByRole('link', { name: 'Desejos' }).click();
-  await expect(page.getByText('2 jogos na lista de desejos')).toBeVisible();
+  await expect(page.getByTestId('cartao-jogo')).toHaveCount(2);
+  await expect(page.getByTestId('contagem')).toHaveText(/^2 jogos no radar/);
 });
 
 test('o botão Voltar do navegador volta para a tela anterior', async ({ page }) => {
@@ -31,12 +33,12 @@ test('o botão Voltar do navegador volta para a tela anterior', async ({ page })
   await mainNav(page).getByRole('link', { name: 'Números' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Seus números' })).toBeVisible();
   await page.goBack();
-  await expect(page.getByRole('heading', { level: 1, name: 'Coleção' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Minha coleção' })).toBeVisible();
 });
 
 test('um endereço desconhecido abre a tela inicial', async ({ page }) => {
   await openApp(page, 'nao-existe');
-  await expect(page.getByRole('heading', { level: 1, name: 'Visão geral' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Olá, Pessoa' })).toBeVisible();
 });
 
 test('o tema escuro fica salvo depois de recarregar', async ({ page }) => {

@@ -1,11 +1,10 @@
-// Casca do app: navegação (barra de ícones no computador, abas no celular), topo do celular, conteúdo da tela,
+// Casca do app: navegação (barra de ícones no computador, abas no celular), conteúdo da tela,
 // linha de estado do salvamento e o aviso rápido.
 import { useEffect, type ReactNode } from 'react';
 import { useCollection } from '@/data/useCollection';
 import { BottomTabs } from './BottomTabs';
 import { NavRail } from './NavRail';
 import { VIEW_INFO, type View } from './routes';
-import { ThemeToggle } from './ThemeToggle';
 import { Toast } from './Toast';
 
 export function AppShell({ view, children }: { view: View; children: ReactNode }) {
@@ -30,18 +29,6 @@ export function AppShell({ view, children }: { view: View; children: ReactNode }
         Pular para o conteúdo
       </a>
       <NavRail view={view} />
-      <header className="flex items-center gap-3 px-4 pt-4 md:hidden">
-        <span
-          aria-hidden="true"
-          className="grid size-9 place-items-center rounded-xl bg-rail font-display text-lg font-extrabold text-accent"
-        >
-          R
-        </span>
-        <span className="font-display text-lg font-extrabold tracking-tight">
-          Rey Collection<span className="text-accent">.</span>
-        </span>
-        <ThemeToggle className="ml-auto grid size-11 place-items-center rounded-xl text-muted hover:bg-line" />
-      </header>
       <main
         id="conteudo"
         tabIndex={-1}

@@ -1,0 +1,113 @@
+// Tela "Minha coleção": busca, filtros, ordenação, grade/lista, Ctrl+K e o bloco "Jogando agora".
+import { cardTitles, expect, game, mainNav, openApp, remoteGame, test } from './helpers.ts';
+
+test('busca por título sem diferenciar acentos, com a contagem do que aparece', async ({ page }) => {
+  await openApp(page, 'colecao');
+  const search = page.getByRole('searchbox', { name: 'Buscar na coleção' });
+  await search.fill('zelda');
+  expect((await cardTitles(page)).sort()).toEqual([
+    'The Legend of Zelda: Tears of the Kingdom',
+    'Zelda: A Link Between Worlds',
+  ]);
+  await expect(page.getByTestId('contagem')).toHaveText('2 de 7 jogos');
+  await search.fill('pokemon');
+  expect(await cardTitles(page)).toEqual(['Pokémon Red']);
+});
+
+test('filtra por status, plataforma e ordena por título', async ({ page }) => {
+  await openApp(page, 'colecao');
+  const status = page.getByRole('group', { name: 'Status' });
+  await status.getByRole('button', { name: 'Pausados' }).click();
+  await expect(status.getByRole('button', { name: 'Pausados' })).toHaveAttribute('aria-pressed', 'true');
+  expect(await cardTitles(page)).toEqual(['Hades']); // Persona 4 Golden é desejo: não entra
+  await status.getByRole('button', { name: 'Todos' }).click();
+
+  await page.getByRole('combobox', { name: 'Plataforma' }).selectOption('Nintendo Switch');
+  expect(await cardTitles(page)).toEqual(['The Legend of Zelda: Tears of the Kingdom']);
+  await page.getByRole('combobox', { name: 'Plataforma' }).selectOption('');
+
+  await page.getByRole('combobox', { name: 'Ordenar' }).selectOption('title');
+  const sorted = await cardTitles(page);
+  expect(sorted).toHaveLength(7);
+  expect(sorted).toEqual([...sorted].sort((a, b) => a.localeCompare(b, 'pt-BR')));
+});
+
+test('filtro por mídia: só físicos ou só digitais', async ({ page }) => {
+  await openApp(page, 'colecao', {
+    games: [
+      game('a', 'Bloodborne', 'PlayStation 4'),
+      game('b', 'Hades', 'Nintendo Switch', { digital: true }),
+      game('c', 'Halo', 'Xbox'),
+    ],
+  });
+  const media = page.getByRole('combobox', { name: 'Mídia' });
+  await media.selectOption('digital');
+  expect(await cardTitles(page)).toEqual(['Hades']);
+  await media.selectOption('fisico');
+  expect((await cardTitles(page)).sort()).toEqual(['Bloodborne', 'Halo']);
+  await expect(page.getByTestId('contagem')).toHaveText('2 de 3 jogos');
+});
+
+test('sem resultado, "Limpar filtros" mostra tudo de novo', async ({ page }) => {
+  await openApp(page, 'colecao');
+  await page.getByRole('searchbox', { name: 'Buscar na coleção' }).fill('nada parecido');
+  await expect(page.getByText('Nenhum jogo encontrado')).toBeVisible();
+  await page.getByRole('button', { name: 'Limpar filtros' }).click();
+  await expect(page.getByTestId('cartao-jogo')).toHaveCount(7);
+  await expect(page.getByRole('searchbox', { name: 'Buscar na coleção' })).toHaveValue('');
+});
+
+test('os filtros continuam ao trocar de tela e voltar', async ({ page }) => {
+  await openApp(page, 'colecao');
+  await page.getByRole('searchbox', { name: 'Buscar na coleção' }).fill('hades');
+  await mainNav(page).getByRole('link', { name: 'Números' }).click();
+  await mainNav(page).getByRole('link', { name: 'Coleção' }).click();
+  await expect(page.getByRole('searchbox', { name: 'Buscar na coleção' })).toHaveValue('hades');
+  expect(await cardTitles(page)).toEqual(['Hades']);
+});
+
+test('alterna entre grade e lista', async ({ page }) => {
+  await openApp(page, 'colecao');
+  const games = page.getByTestId('jogos');
+  await expect(games).toHaveAttribute('data-layout', 'grade');
+  await page.getByRole('button', { name: 'Ver em lista' }).click();
+  await expect(games).toHaveAttribute('data-layout', 'lista');
+  await expect(page.getByRole('button', { name: 'Ver em lista' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByTestId('cartao-jogo')).toHaveCount(7);
+  await page.getByRole('button', { name: 'Ver em grade' }).click();
+  await expect(games).toHaveAttribute('data-layout', 'grade');
+});
+
+test('Ctrl+K leva para a coleção com a busca em foco', async ({ page }) => {
+  await openApp(page, 'inicio');
+  await page.keyboard.press('Control+k');
+  await expect(page).toHaveURL(/#colecao$/);
+  await expect(page.getByRole('searchbox', { name: 'Buscar na coleção' })).toBeFocused();
+});
+
+test('"Jogando agora" destaca um jogo e o marca como finalizado', async ({ page }) => {
+  await openApp(page, 'colecao', {
+    games: [
+      game('z', 'Zelda', 'Nintendo Switch', { status: 'Jogando', updatedAt: 2 }),
+      game('m', 'Mario Kart World', 'Nintendo Switch 2', { status: 'Jogando', updatedAt: 1 }),
+      game('h', 'Hades', 'PC', { status: 'Pausado' }),
+      game('q', 'Celeste', 'PC'),
+    ],
+  });
+  const hero = page.getByRole('region', { name: 'JOGANDO AGORA' });
+  await expect(hero).toContainText('Zelda'); // o que mexeu por último
+  await expect(hero.getByTestId('na-fila')).toHaveText('1 quero jogar · 1 pausado');
+
+  await hero.getByRole('button', { name: 'Marcar como finalizado' }).click();
+  await expect(page.getByTestId('aviso')).toHaveText('Zelda foi para os finalizados.');
+  await expect(hero).toContainText('Mario Kart World');
+  const saved = await remoteGame(page, 'z');
+  expect(saved?.status).toBe('Finalizado');
+  expect(saved?.finishedAt).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+});
+
+test('coleção vazia convida a começar e não mostra o destaque', async ({ page }) => {
+  await openApp(page, 'colecao', { games: [] });
+  await expect(page.getByText('Sua coleção começa aqui')).toBeVisible();
+  await expect(page.getByRole('region', { name: 'JOGANDO AGORA' })).toHaveCount(0);
+});

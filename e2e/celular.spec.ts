@@ -31,3 +31,26 @@ test('as abas ficam presas embaixo da tela', async ({ page }) => {
   const height = page.viewportSize()!.height;
   expect(Math.round(box!.y + box!.height)).toBe(height);
 });
+
+test('na coleção, os filtros ficam atrás do botão "Filtros"', async ({ page }) => {
+  await openApp(page, 'colecao');
+  const platform = page.getByRole('combobox', { name: 'Plataforma' });
+  await expect(platform).toBeHidden();
+  const toggle = page.getByRole('button', { name: 'Filtros' });
+  await toggle.tap();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  await platform.selectOption('PC');
+  await expect(page.getByTestId('cartao-jogo')).toHaveCount(1);
+  await expect(toggle).toHaveText('Filtros (1)');
+});
+
+test('a coleção cabe na largura do celular, em duas colunas', async ({ page }) => {
+  await openApp(page, 'colecao');
+  const width = page.viewportSize()!.width;
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width); // sem rolagem lateral
+  const [first, second] = await page.getByTestId('cartao-jogo').all();
+  const a = (await first.boundingBox())!;
+  const b = (await second.boundingBox())!;
+  expect(b.y).toBe(a.y); // lado a lado
+  expect(b.x).toBeGreaterThan(a.x);
+});

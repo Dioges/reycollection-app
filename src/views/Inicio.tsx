@@ -1,0 +1,206 @@
+// Tela inicial: resumo da coleção, jogos adicionados por último, plataformas e os desejos no radar.
+import type { ReactNode } from 'react';
+import { ThemeToggle } from '@/app/ThemeToggle';
+import { BarList } from '@/components/Charts';
+import { GameCover } from '@/components/GameCover';
+import { PageHeader } from '@/components/PageHeader';
+import { PlatformDot } from '@/components/PlatformDot';
+import { useCollection } from '@/data/useCollection';
+import { overview, wishes } from '@/lib/collection';
+import { money } from '@/lib/format';
+
+const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+const MAX_PLATFORMS = 6;
+const LINK = 'shrink-0 py-2.5 text-[13px] text-muted hover:text-ink md:py-0';
+
+function Stat({
+  id,
+  label,
+  value,
+  children,
+  dark = false,
+}: {
+  id: string;
+  label: string;
+  value: ReactNode;
+  children?: ReactNode;
+  dark?: boolean;
+}) {
+  return (
+    <div
+      data-testid={`resumo-${id}`}
+      className={`rounded-2xl p-3.5 md:p-[18px] ${dark ? 'bg-rail text-white' : 'border border-line bg-surface'}`}
+    >
+      <p className={`text-xs md:text-[13px] ${dark ? 'text-rail-muted' : 'text-muted'}`}>{label}</p>
+      <p
+        className={`mt-1 font-display text-[28px] leading-tight font-extrabold md:text-4xl ${dark ? 'text-accent' : ''}`}
+      >
+        {value}
+      </p>
+      {children}
+    </div>
+  );
+}
+
+function Section({
+  id,
+  title,
+  link,
+  className = '',
+  children,
+}: {
+  id: string;
+  title: string;
+  link?: ReactNode;
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    <section aria-labelledby={id} className={className}>
+      <div className="mb-3 flex items-baseline gap-3">
+        <h2 id={id} className="font-display text-[17px] font-extrabold md:text-[19px]">
+          {title}
+        </h2>
+        {link && <span className="ml-auto">{link}</span>}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+const Empty = ({ children }: { children: ReactNode }) => <p className="text-sm text-muted">{children}</p>;
+
+export function Inicio() {
+  const { games, account, status } = useCollection();
+  const o = overview(games);
+  const radar = wishes(games)
+    .sort((a, b) => b.addedAt - a.addedAt)
+    .slice(0, 3);
+  const firstName = account && !account.anonymous ? account.name.split(/\s+/)[0] : '';
+  const percent = Math.round(o.finishedShare * 100);
+  const platforms = o.platforms.slice(0, MAX_PLATFORMS);
+  const loading = status === 'connecting';
+
+  return (
+    <>
+      <PageHeader title={firstName ? `Olá, ${firstName}` : 'Olá'} subtitle="Sua coleção hoje.">
+        <ThemeToggle className="-mt-1 grid size-11 place-items-center self-start rounded-xl text-muted hover:bg-line md:hidden" />
+      </PageHeader>
+
+      <div className="mb-7 grid grid-cols-2 gap-2.5 md:grid-cols-4 md:gap-4">
+        <Stat id="total" label="Total de jogos" value={o.total} dark>
+          <p className="text-[11px] text-rail-muted md:text-xs">
+            na coleção · {plural(o.wishes, 'desejado', 'desejados')}
+          </p>
+        </Stat>
+        <Stat
+          id="finalizados"
+          label="Finalizados"
+          value={
+            <>
+              {o.finished} <span className="font-sans text-xs font-medium text-muted md:text-sm">{percent}%</span>
+            </>
+          }
+        >
+          <div
+            role="progressbar"
+            aria-label="Parte da coleção já finalizada"
+            aria-valuenow={percent}
+            className="mt-2 h-1.5 rounded-[3px] bg-line"
+          >
+            <div className="h-1.5 rounded-[3px] bg-progress" style={{ width: `${o.finishedShare * 100}%` }} />
+          </div>
+        </Stat>
+        <Stat id="jogando" label="Jogando agora" value={o.playing.length}>
+          <p className="truncate text-[11px] text-muted md:text-xs">
+            {o.playing.length ? o.playing.map((g) => g.title).join(' · ') : 'Nenhum no momento'}
+          </p>
+        </Stat>
+        <Stat
+          id="valor"
+          label="Valor investido"
+          value={<span className="text-[22px] md:text-[32px]">{money(o.value)}</span>}
+        >
+          <p className="text-[11px] text-muted md:text-xs">em jogos físicos e digitais</p>
+        </Stat>
+      </div>
+
+      <Section
+        id="recentes"
+        title="Adicionados recentemente"
+        className="mb-7"
+        link={
+          <a href="#colecao" className={LINK}>
+            Ver coleção →
+          </a>
+        }
+      >
+        {o.recent.length ? (
+          <ul className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-1 md:mx-0 md:grid md:grid-cols-6 md:gap-[18px] md:overflow-visible md:px-0">
+            {o.recent.slice(0, 6).map((g) => (
+              <li key={g.id} data-testid="recente" className="w-[104px] shrink-0 md:w-auto">
+                <GameCover game={g} sizes="(max-width: 767px) 104px, 170px" className="rounded-xl" />
+                <p className="mt-2 truncate text-xs font-bold md:text-[13px]" title={g.title}>
+                  {g.title}
+                </p>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          !loading && <Empty>Sua coleção começa aqui: os jogos que você cadastrar aparecem nesta lista.</Empty>
+        )}
+      </Section>
+
+      <div className="grid gap-4 md:grid-cols-2">
+        <Section
+          id="plataformas"
+          title="Por plataforma"
+          className="rounded-2xl border border-line bg-surface p-4 md:p-[18px]"
+        >
+          {platforms.length ? (
+            <BarList
+              label="Jogos por plataforma"
+              max={o.total}
+              before={(item) => <PlatformDot platform={item.key} />}
+              items={platforms.map((p) => ({
+                key: p.platform,
+                label: p.platform,
+                value: p.count,
+                valueText: `${plural(p.count, 'jogo', 'jogos')} · ${Math.round(p.share * 100)}%`,
+              }))}
+            />
+          ) : (
+            !loading && <Empty>Sua coleção ainda não tem jogos.</Empty>
+          )}
+        </Section>
+
+        <Section
+          id="radar"
+          title="No radar"
+          className="rounded-2xl border border-line bg-surface p-4 md:p-[18px]"
+          link={
+            <a href="#wishlist" className={LINK}>
+              Lista de desejos →
+            </a>
+          }
+        >
+          {radar.length ? (
+            <ul className="flex flex-col gap-3">
+              {radar.map((g) => (
+                <li key={g.id} data-testid="desejo" className="flex items-center gap-3 text-[13px]">
+                  <GameCover game={g} small sizes="36px" className="w-9 shrink-0 rounded-md" />
+                  <div className="min-w-0">
+                    <p className="truncate font-bold">{g.title}</p>
+                    <p className="truncate text-muted">{g.platform}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            !loading && <Empty>Ainda não há jogos na sua lista. Guarde aqui o próximo que você quer jogar.</Empty>
+          )}
+        </Section>
+      </div>
+    </>
+  );
+}

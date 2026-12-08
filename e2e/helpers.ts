@@ -19,7 +19,6 @@ export const test = base.extend<{ allowedErrors: RegExp[] }>({
       errors.push(`janela inesperada: ${dialog.message()}`);
       void dialog.dismiss();
     });
-    await page.addInitScript({ path: MOCK });
     await provide(page); // "provide": o nome "use" confundiria a regra de hooks do React no lint
     expect(errors, 'erros no console da página').toEqual([]);
   },
@@ -31,7 +30,7 @@ export interface OpenOptions {
   offline?: boolean; // o banco não responde
 }
 
-// Abre o app numa tela e espera a coleção carregar.
+// Abre o app numa tela, com o Supabase simulado, e espera a coleção carregar.
 export async function openApp(page: Page, view = 'inicio', { games, offline }: OpenOptions = {}) {
   await page.addInitScript(
     ({ games, offline }) => {
@@ -41,9 +40,41 @@ export async function openApp(page: Page, view = 'inicio', { games, offline }: O
     },
     { games, offline },
   );
+  // Depois das opções: o simulado lê MOCK_GAMES assim que carrega (os scripts rodam na ordem de registro).
+  await page.addInitScript({ path: MOCK });
   await page.goto(`/#${view}`);
   if (!offline) await expect(page.getByTestId('estado-salvamento')).toHaveText(/sincronizada/);
 }
 
 // A navegação principal visível (a barra de ícones no computador, as abas no celular).
 export const mainNav = (page: Page) => page.getByRole('navigation', { name: 'Principal' });
+
+// Jogo no formato gravado no banco.
+export const game = (id: string, title: string, platform: string, extra: Record<string, unknown> = {}) => ({
+  id,
+  title,
+  platform,
+  genre: '',
+  status: 'Quero jogar',
+  rating: '',
+  price: 0,
+  date: '',
+  notes: '',
+  wishlist: false,
+  addedAt: 1,
+  updatedAt: 1,
+  cover: 0,
+  igdbId: null,
+  coverImage: null,
+  ...extra,
+});
+
+type Stored = ReturnType<typeof game> & { finishedAt?: string };
+
+// O que está gravado no banco simulado.
+export const remoteGames = (page: Page) =>
+  page.evaluate(() => (window as unknown as { MOCK_REMOTE_GAMES: () => Stored[] }).MOCK_REMOTE_GAMES());
+export const remoteGame = async (page: Page, id: string) => (await remoteGames(page)).find((g) => g.id === id);
+
+// Títulos dos cartões na ordem da tela.
+export const cardTitles = (page: Page) => page.getByTestId('cartao-jogo').getByRole('heading').allTextContents();

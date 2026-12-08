@@ -142,7 +142,8 @@ export class CollectionStore {
     this.listeners.forEach((listener) => listener());
   }
 
-  private notify(text: string): void {
+  // Aviso rápido na tela (o Toast mostra). Público para as telas avisarem o resultado de uma ação.
+  notify(text: string): void {
     this.set({ notice: { id: ++this.noticeCount, text } });
   }
 
