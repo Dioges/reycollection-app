@@ -1,13 +1,41 @@
-// Teste de fumaça: o componente principal renderiza. renderToString gera o HTML sem precisar de um navegador
-// (nem de um DOM simulado), o que basta para conferir que a montagem do app não quebra.
+// Teste de fumaça: o componente principal renderiza com a coleção. renderToString gera o HTML sem precisar de
+// um navegador (nem de um DOM simulado), o que basta para conferir que a montagem do app não quebra.
+// A store recebe um Supabase falso, já conectado, com dois jogos.
 import { renderToString } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import App from './App';
+import { CollectionStore } from './data/collectionStore';
+import { CollectionContext } from './data/useCollection';
+import { createFakeSupabase, fakeUser } from './data/fakeSupabase.test-util';
+import { memoryStorage } from './data/storage';
 
 describe('App', () => {
-  it('mostra o nome do app', () => {
-    const html = renderToString(<App />);
+  it('mostra o nome do app e o estado da coleção', async () => {
+    const fake = createFakeSupabase({ session: { user: fakeUser('u') } });
+    fake.state.rows.set('u', {
+      user_id: 'u',
+      games: [
+        { id: '1', title: 'Ico' },
+        { id: '2', title: 'Okami', wishlist: true },
+      ],
+      updated_at: '2026-01-01T00:00:00.000Z',
+      transferred_at: null,
+    });
+    const store = new CollectionStore({
+      client: fake.client,
+      local: memoryStorage(),
+      session: memoryStorage(),
+      reload: () => {},
+      redirectTo: () => '/',
+    });
+    await store.start();
+    const html = renderToString(
+      <CollectionContext value={store}>
+        <App />
+      </CollectionContext>,
+    );
     expect(html).toContain('Rey Collection');
-    expect(html).toContain('EM CONSTRUÇÃO');
+    expect(html).toContain('online');
+    expect(html).toMatch(/1<!-- --> na coleção · <!-- -->1<!-- --> desejados/);
   });
 });

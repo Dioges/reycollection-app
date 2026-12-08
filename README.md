@@ -1,8 +1,8 @@
 # Rey Collection (app novo)
 
 Nova versão do [Rey Collection](https://github.com/dioges/reycollection), reescrita em React. O plano da migração está
-no documento "Plano de migração – Rey Collection para Node.js + React". Esta é a **fase 1**: a base do projeto, com uma
-tela provisória. O app atual continua sendo o publicado até a troca (fase 6).
+no documento "Plano de migração – Rey Collection para Node.js + React". Fases 1 a 3 prontas: a base do projeto, as regras de
+dados em `src/lib/` e a camada de dados em `src/data/`. A tela ainda é provisória. O app atual continua sendo o publicado até a troca (fase 6).
 
 ## Tecnologias
 
@@ -35,6 +35,20 @@ npm run dev        # abre em http://localhost:5173
 
 O atalho `@/` aponta para `src/` (ex.: `import { x } from '@/lib/model'`), configurado em `vite.config.ts` e em
 `tsconfig.app.json`.
+
+## Camada de dados (`src/data/`)
+
+| Arquivo                    | O que faz                                                                                |
+| -------------------------- | ---------------------------------------------------------------------------------------- |
+| `collectionStore.ts`       | Coleção, sessão, gravação com controle de versão, mesclagem em conflitos, entrar e sair  |
+| `useCollection.ts`         | Hooks `useCollection()` (estado) e `useCollectionStore()` (ações)                        |
+| `CollectionProvider.tsx`   | Cria a store, conecta e relê o banco ao voltar para a aba                                |
+| `storage.ts`               | Cópia offline, jogos guardados antes do login e capas pendentes no navegador             |
+| `igdb.ts`                  | Chamadas à Edge Function `igdb` (pesquisa, capas, filtros)                               |
+| `config.ts`, `supabase.ts` | Endereço e chave publicável do Supabase e as chaves do navegador, iguais às do app atual |
+
+A store não depende do React: os testes (`collectionStore.test.ts`) usam um Supabase falso em memória
+(`fakeSupabase.test-util.ts`) para simular conflitos, quedas de rede e troca de conta em outra aba.
 
 ## Edge Function e banco (`supabase/`)
 
