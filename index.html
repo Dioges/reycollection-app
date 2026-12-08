@@ -3,8 +3,20 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Rey Collection</title>
+    <!-- As duas fontes principais começam a baixar junto com a página, sem esperar o CSS pedir. -->
+    <link rel="preload" href="/fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <!-- Aplica o tema antes de o React carregar, para a página não piscar clara quando o tema é escuro.
+         Mesma regra do app atual: a escolha salva em rey-theme; sem escolha, a preferência do sistema. -->
+    <script>
+      try {
+        var tema = localStorage.getItem('rey-theme');
+        if (tema === 'dark' || (!tema && matchMedia('(prefers-color-scheme: dark)').matches))
+          document.documentElement.classList.add('dark');
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

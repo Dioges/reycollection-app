@@ -1,4 +1,4 @@
-# Confere o app (formato, lint, tipos, testes e build) e a Edge Function a cada push e pull request.
+# Confere o app (formato, lint, tipos, testes, build e testes de ponta a ponta) e a Edge Function a cada push e pull request.
 name: CI
 
 on:
@@ -30,6 +30,30 @@ jobs:
         run: npm test
       - name: Build (Vite)
         run: npm run build
+
+  # Testes de ponta a ponta: o app no navegador (Chromium), com o Supabase simulado.
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Dependências
+        run: npm ci
+      - name: Navegador do Playwright
+        run: npx playwright install --with-deps chromium
+      - name: Testes de ponta a ponta (Playwright)
+        run: npm run e2e
+      - name: Relatório dos testes de ponta a ponta
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: relatorio-e2e
+          path: test-results/
+          retention-days: 7
 
   # Tipos e testes da Edge Function igdb (Deno), para pegar erros antes do deploy da função.
   funcao-igdb:

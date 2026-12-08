@@ -1,2 +1,102 @@
-/* Tailwind 4: o import traz as classes utilitárias; o tema do app entra aqui conforme as telas forem portadas. */
+/* Estilo base do app (visual D). O Tailwind 4 se configura aqui no CSS, sem tailwind.config.js. */
 @import 'tailwindcss';
+
+/* Fontes servidas pelo próprio app (public/fonts), sem depender do Google Fonts. São arquivos variáveis:
+   um arquivo cobre todos os pesos. unicode-range faz o navegador baixar o "latin-ext" só se a página usar
+   letras dele. */
+@font-face {
+  font-family: 'DM Sans';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('/fonts/dm-sans-latin.woff2') format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC,
+    U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'DM Sans';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('/fonts/dm-sans-latin-ext.woff2') format('woff2');
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F,
+    U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Manrope';
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url('/fonts/manrope-latin.woff2') format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC,
+    U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Manrope';
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url('/fonts/manrope-latin-ext.woff2') format('woff2');
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F,
+    U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+/* "dark:" do Tailwind passa a valer quando o <html> tem a classe dark (posta pelo script do index.html e pelo
+   botão de tema), e não pela preferência do sistema: assim a escolha da pessoa vence. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* As cores mudam com o tema, então ficam em variáveis CSS; o @theme abaixo só aponta para elas. */
+:root {
+  --rc-page: #f7f7f5;
+  --rc-surface: #fff;
+  --rc-ink: #1d222a;
+  --rc-muted: #6b7079;
+  --rc-line: #eceef0;
+  --rc-line-strong: #dcdfe2;
+  --rc-accent-ink: #a87a00; /* âmbar escurecido: texto âmbar legível sobre fundo claro */
+  --rc-progress: #2e8b47;
+  color-scheme: light;
+}
+.dark {
+  --rc-page: #171b21;
+  --rc-surface: #20252d;
+  --rc-ink: #eceef1;
+  --rc-muted: #a2a6ac;
+  --rc-line: #2d323a;
+  --rc-line-strong: #3a4048;
+  --rc-accent-ink: #f4c752;
+  --rc-progress: #5fbf7d;
+  color-scheme: dark;
+}
+
+/* "inline": a classe usa a variável (var(--rc-page)) em vez de copiar o valor, então troca junto com o tema.
+   Cada --color-x vira bg-x, text-x, border-x...; cada --font-x vira font-x. */
+@theme inline {
+  --color-page: var(--rc-page);
+  --color-surface: var(--rc-surface);
+  --color-ink: var(--rc-ink);
+  --color-muted: var(--rc-muted);
+  --color-line: var(--rc-line);
+  --color-line-strong: var(--rc-line-strong);
+  --color-accent-ink: var(--rc-accent-ink);
+  --color-progress: var(--rc-progress);
+}
+@theme {
+  /* Iguais nos dois temas: a barra lateral, as abas e os botões principais já são escuros. */
+  --color-rail: #11151c;
+  --color-rail-active: #1f252f;
+  --color-rail-muted: #8a9099;
+  --color-accent: #f4c752;
+  --font-sans: 'DM Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Manrope', 'DM Sans', ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  body {
+    @apply bg-page font-sans text-ink antialiased;
+  }
+}

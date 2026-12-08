@@ -10,7 +10,7 @@ import { createFakeSupabase, fakeUser } from './data/fakeSupabase.test-util';
 import { memoryStorage } from './data/storage';
 
 describe('App', () => {
-  it('mostra o nome do app e o estado da coleção', async () => {
+  it('monta a casca com a tela inicial, a contagem e o estado do salvamento', async () => {
     const fake = createFakeSupabase({ session: { user: fakeUser('u') } });
     fake.state.rows.set('u', {
       user_id: 'u',
@@ -35,7 +35,9 @@ describe('App', () => {
       </CollectionContext>,
     );
     expect(html).toContain('Rey Collection');
-    expect(html).toContain('online');
-    expect(html).toMatch(/1<!-- --> na coleção · <!-- -->1<!-- --> desejados/);
+    expect(html).toContain('Visão geral'); // sem hash (no servidor não há URL), a tela é a inicial
+    expect(html).toContain('1 jogo na coleção');
+    expect(html).toContain('Coleção sincronizada com o banco');
+    expect(html.match(/aria-label="Principal"/g)).toHaveLength(2); // barra de ícones e abas do celular
   });
 });

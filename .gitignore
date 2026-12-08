@@ -32,3 +32,6 @@ dist-ssr
 supabase/.temp/
 test-results/
 playwright-report/
+
+# Build dos testes de ponta a ponta
+dist-e2e/

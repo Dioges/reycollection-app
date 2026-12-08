@@ -3,3 +3,4 @@ node_modules
 package-lock.json
 # A Edge Function é código Deno, com o estilo dela; o Prettier cuida só do app.
 supabase
+dist-e2e

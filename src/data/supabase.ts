@@ -4,8 +4,22 @@ import { createClient } from '@supabase/supabase-js';
 import { STORAGE_KEYS, SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from './config';
 import type { Database, Db } from './database';
 
+declare global {
+  interface Window {
+    supabase?: { createClient: typeof createClient }; // só nos testes de ponta a ponta (e2e/fixtures)
+  }
+}
+
+// No build de testes (vite build --mode e2e), os testes injetam um Supabase simulado em window.supabase.
+// No build normal, MODE é "production": a condição vira false já na compilação e o Vite descarta este
+// caminho, então o app publicado não tem como usar um cliente de fora.
+function clientFactory(): typeof createClient {
+  if (import.meta.env.MODE === 'e2e' && window.supabase) return window.supabase.createClient;
+  return createClient;
+}
+
 export function createSupabaseClient(): Db {
-  return createClient<Database>(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+  return clientFactory()<Database>(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
     auth: {
       persistSession: true, // guarda a sessão no localStorage
       autoRefreshToken: true, // renova o token antes de expirar

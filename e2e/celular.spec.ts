@@ -1,0 +1,33 @@
+// Casca do app no celular (Pixel 7): abas embaixo no lugar da barra de ícones, alvos de toque grandes.
+import { expect, mainNav, openApp, test } from './helpers.ts';
+
+test('as abas de baixo navegam e a barra de ícones não aparece', async ({ page }) => {
+  await openApp(page);
+  await expect(mainNav(page)).toHaveCount(1); // só as abas: a barra lateral está escondida
+  const tabs = mainNav(page).getByRole('link');
+  await expect(tabs).toHaveText(['Início', 'Coleção', 'Desejos', 'Números']);
+
+  await tabs.filter({ hasText: 'Desejos' }).tap();
+  await expect(page.getByRole('heading', { level: 1, name: 'Desejos' })).toBeVisible();
+  await expect(tabs.filter({ hasText: 'Desejos' })).toHaveAttribute('aria-current', 'page');
+});
+
+test('abas e botão de tema têm pelo menos 44 px para o dedo', async ({ page }) => {
+  await openApp(page);
+  const targets = [
+    ...(await mainNav(page).getByRole('link').all()),
+    page.getByRole('button', { name: 'Usar tema escuro' }),
+  ];
+  for (const target of targets) {
+    const box = await target.boundingBox();
+    expect(box?.height).toBeGreaterThanOrEqual(44);
+    expect(box?.width).toBeGreaterThanOrEqual(44);
+  }
+});
+
+test('as abas ficam presas embaixo da tela', async ({ page }) => {
+  await openApp(page);
+  const box = await mainNav(page).boundingBox();
+  const height = page.viewportSize()!.height;
+  expect(Math.round(box!.y + box!.height)).toBe(height);
+});
