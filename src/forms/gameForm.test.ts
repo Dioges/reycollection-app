@@ -1,0 +1,181 @@
+import { describe, expect, it } from 'vitest';
+import { normalizeGame } from '@/lib/model';
+import type { Game } from '@/lib/types';
+import {
+  buildGame,
+  canToggleWishlist,
+  duplicateOf,
+  fromSearchResult,
+  initialCover,
+  initialValues,
+  NO_COVER,
+  platformGroups,
+  withStatus,
+} from './gameForm';
+
+const TODAY = '2026-12-08';
+const game = (extra: Record<string, unknown> = {}) =>
+  normalizeGame({
+    id: 'g1',
+    title: 'Hades',
+    platform: 'PC',
+    status: 'Jogando',
+    addedAt: 10,
+    updatedAt: 10,
+    cover: 3,
+    ...extra,
+  })!;
+
+describe('valores iniciais', () => {
+  it('cadastro novo: campos vazios, data de hoje, Quero jogar', () => {
+    expect(initialValues(null, 'add', TODAY)).toMatchObject({
+      title: '',
+      status: 'Quero jogar',
+      date: TODAY,
+      wishlist: false,
+    });
+    expect(initialValues(null, 'add', TODAY, true).wishlist).toBe(true);
+  });
+
+  it('edição: os valores do jogo, números como texto', () => {
+    const v = initialValues(game({ rating: 8.5, price: 79.9, date: '2025-01-02', digital: true }), 'edit', TODAY);
+    expect(v).toMatchObject({ title: 'Hades', rating: '8.5', price: '79.9', date: '2025-01-02', digital: true });
+  });
+
+  it('compra: sai da lista de desejos, com a data de hoje e o preço em branco', () => {
+    const v = initialValues(game({ wishlist: true, price: 300, date: '2020-01-01' }), 'buy', TODAY);
+    expect(v).toMatchObject({ wishlist: false, price: '', date: TODAY });
+  });
+
+  it('só um cadastro novo ou um desejo oferecem a lista de desejos', () => {
+    expect(canToggleWishlist('add', null)).toBe(true);
+    expect(canToggleWishlist('edit', game({ wishlist: true }))).toBe(true);
+    expect(canToggleWishlist('edit', game())).toBe(false);
+    expect(canToggleWishlist('buy', game({ wishlist: true }))).toBe(false);
+  });
+});
+
+describe('status Finalizado', () => {
+  it('escolher Finalizado preenche a data vazia com hoje e mantém uma já preenchida', () => {
+    const v = initialValues(null, 'add', TODAY);
+    expect(withStatus(v, 'Finalizado', TODAY).finishedAt).toBe(TODAY);
+    expect(withStatus({ ...v, finishedAt: '2026-01-15' }, 'Finalizado', TODAY).finishedAt).toBe('2026-01-15');
+  });
+
+  it('sair de Finalizado apaga a data ao gravar', () => {
+    const v = {
+      ...initialValues(game({ status: 'Finalizado', finishedAt: '2026-01-15' }), 'edit', TODAY),
+      status: 'Jogando' as const,
+    };
+    expect(buildGame(v, NO_COVER, game(), 99).finishedAt).toBe('');
+  });
+});
+
+describe('resultado da pesquisa', () => {
+  it('da IGDB: título, gêneros, plataforma única, resumo e capa com vínculo', () => {
+    const { values, cover, platforms } = fromSearchResult(
+      {
+        id: 77,
+        name: 'Astral Chain',
+        platforms: ['Nintendo Switch'],
+        genres: ['Action'],
+        coverImage: 'co1abc',
+        summary: 'Polícia',
+      },
+      '',
+      TODAY,
+      false,
+    );
+    expect(values).toMatchObject({
+      title: 'Astral Chain',
+      platform: 'Nintendo Switch',
+      genre: 'Action',
+      notes: 'Resumo IGDB: Polícia',
+    });
+    expect(cover).toEqual({ igdbId: 77, coverImage: 'co1abc', coverUrl: null, coverSource: null, sources: {} });
+    expect(platforms).toEqual(['Nintendo Switch']);
+  });
+
+  it('de outra fonte: capa pelo endereço, id guardado em sources e sem vínculo com a IGDB', () => {
+    const url = 'https://cdn.thegamesdb.net/images/thumb/boxart/front/53-1.jpg';
+    const { values, cover } = fromSearchResult(
+      { id: 53, name: 'Sonic', platforms: ['Sega Genesis', 'PC'], coverUrl: url, source: 'tgdb', summary: 'Corre' },
+      '',
+      TODAY,
+      false,
+    );
+    expect(values.platform).toBe(''); // várias plataformas: a pessoa escolhe
+    expect(values.notes).toBe('Resumo TheGamesDB: Corre');
+    expect(cover).toEqual({
+      igdbId: null,
+      coverImage: null,
+      coverUrl: url,
+      coverSource: 'tgdb',
+      sources: { tgdb: 53 },
+    });
+  });
+
+  it('com a plataforma filtrada na pesquisa, ela já vem escolhida', () => {
+    const { values } = fromSearchResult(
+      { id: 1, name: 'X', platforms: ['PC (Microsoft Windows)', 'PlayStation 5'] },
+      'PlayStation 5',
+      TODAY,
+      false,
+    );
+    expect(values.platform).toBe('PlayStation 5');
+  });
+});
+
+describe('select de plataforma', () => {
+  it('as do jogo primeiro; um nome fora da lista entra em Outras', () => {
+    const groups = platformGroups('Console Inventado', ['PC', 'PlayStation 5']);
+    expect(groups[0]).toEqual(['Plataformas deste jogo', ['PC', 'PlayStation 5']]);
+    expect(groups.at(-1)![1][0]).toBe('Console Inventado');
+    expect(platformGroups('PC').some(([label]) => label === 'Plataformas deste jogo')).toBe(false);
+  });
+});
+
+describe('buildGame', () => {
+  const values = {
+    ...initialValues(null, 'add', TODAY),
+    title: '  Astro Bot ',
+    platform: 'PlayStation 5',
+    rating: '9',
+    price: '199.9',
+  };
+
+  it('novo: id, números convertidos, data de entrada e cor da capa', () => {
+    const g = buildGame(values, NO_COVER, null, 1000, () => 0.5);
+    expect(g).toMatchObject({ title: 'Astro Bot', rating: 9, price: 199.9, addedAt: 1000, updatedAt: 1000, cover: 6 });
+    expect(g.id).toMatch(/^game-1000-/);
+  });
+
+  it('edição: mantém id, data de entrada e cor; nota vazia fica sem nota', () => {
+    const old = game();
+    const g = buildGame({ ...initialValues(old, 'edit', TODAY), rating: '' }, initialCover(old), old, 2000);
+    expect(g).toMatchObject({ id: 'g1', addedAt: 10, updatedAt: 2000, cover: 3, rating: '' });
+  });
+
+  it('compra de um desejo: entra na coleção como recém-adicionado', () => {
+    const old = game({ wishlist: true });
+    const g = buildGame({ ...initialValues(old, 'buy', TODAY), price: '149.90' }, initialCover(old), old, 3000);
+    expect(g).toMatchObject({ wishlist: false, price: 149.9, date: TODAY, addedAt: 3000 });
+  });
+});
+
+describe('jogo repetido', () => {
+  const list: Game[] = [game({ id: 'p', title: 'Pokémon Red', platform: 'Game Boy' })];
+  const candidate = (extra: Record<string, unknown>) =>
+    game({ id: 'novo', title: 'pokemon red', platform: 'Game Boy', ...extra });
+
+  it('mesmo título (sem acentos e caixa), plataforma e mídia', () => {
+    expect(duplicateOf(list, candidate({}), null)?.id).toBe('p');
+    expect(duplicateOf(list, candidate({ digital: true }), null)).toBeNull(); // a digital não repete a física
+    expect(duplicateOf(list, candidate({ platform: 'PC' }), null)).toBeNull();
+  });
+
+  it('na edição, só avisa se título, plataforma ou mídia mudaram', () => {
+    const old = candidate({});
+    expect(duplicateOf(list, { ...old, notes: 'nova nota' }, old)).toBeNull();
+  });
+});

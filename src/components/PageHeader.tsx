@@ -1,5 +1,6 @@
 // Título de página do visual D: Manrope extra-negrito com o ponto âmbar, e uma linha de contexto embaixo.
 import type { ReactNode } from 'react';
+import { Icon } from './Icon';
 
 export function PageHeader({
   title,
@@ -23,5 +24,19 @@ export function PageHeader({
       </div>
       {children}
     </header>
+  );
+}
+
+// "Adicionar jogo" do topo das telas, só no computador (no celular, o botão + flutuante faz isso).
+export function AddButton({ onClick, children }: { onClick: () => void; children: ReactNode }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="hidden h-[42px] items-center gap-2 rounded-[11px] bg-rail px-4 text-sm font-semibold text-white hover:bg-rail-active md:flex"
+    >
+      <Icon name="mais" className="size-[18px] text-accent" />
+      {children}
+    </button>
   );
 }

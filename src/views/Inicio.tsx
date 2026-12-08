@@ -3,11 +3,13 @@ import type { ReactNode } from 'react';
 import { ThemeToggle } from '@/app/ThemeToggle';
 import { BarList } from '@/components/Charts';
 import { GameCover } from '@/components/GameCover';
-import { PageHeader } from '@/components/PageHeader';
+import { AddButton, PageHeader } from '@/components/PageHeader';
 import { PlatformDot } from '@/components/PlatformDot';
 import { useCollection } from '@/data/useCollection';
+import { useGameActions } from '@/forms/gameActions';
 import { overview, wishes } from '@/lib/collection';
 import { money } from '@/lib/format';
+import { BuyButton } from './BuyButton';
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 const MAX_PLATFORMS = 6;
@@ -72,6 +74,7 @@ const Empty = ({ children }: { children: ReactNode }) => <p className="text-sm t
 
 export function Inicio() {
   const { games, account, status } = useCollection();
+  const actions = useGameActions();
   const o = overview(games);
   const radar = wishes(games)
     .sort((a, b) => b.addedAt - a.addedAt)
@@ -85,6 +88,7 @@ export function Inicio() {
     <>
       <PageHeader title={firstName ? `Olá, ${firstName}` : 'Olá'} subtitle="Sua coleção hoje.">
         <ThemeToggle className="-mt-1 grid size-11 place-items-center self-start rounded-xl text-muted hover:bg-line md:hidden" />
+        <AddButton onClick={() => actions.add()}>Adicionar jogo</AddButton>
       </PageHeader>
 
       <div className="mb-7 grid grid-cols-2 gap-2.5 md:grid-cols-4 md:gap-4">
@@ -138,7 +142,13 @@ export function Inicio() {
         {o.recent.length ? (
           <ul className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-1 md:mx-0 md:grid md:grid-cols-6 md:gap-[18px] md:overflow-visible md:px-0">
             {o.recent.slice(0, 6).map((g) => (
-              <li key={g.id} data-testid="recente" className="w-[104px] shrink-0 md:w-auto">
+              <li key={g.id} data-testid="recente" className="relative w-[104px] shrink-0 md:w-auto">
+                <button
+                  type="button"
+                  onClick={() => actions.edit(g)}
+                  aria-label={`Editar jogo: ${g.title}`}
+                  className="absolute inset-0 z-[1] rounded-xl focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-accent-ink"
+                />
                 <GameCover game={g} sizes="(max-width: 767px) 104px, 170px" className="rounded-xl" />
                 <p className="mt-2 truncate text-xs font-bold md:text-[13px]" title={g.title}>
                   {g.title}
@@ -189,10 +199,11 @@ export function Inicio() {
               {radar.map((g) => (
                 <li key={g.id} data-testid="desejo" className="flex items-center gap-3 text-[13px]">
                   <GameCover game={g} small sizes="36px" className="w-9 shrink-0 rounded-md" />
-                  <div className="min-w-0">
+                  <div className="min-w-0 flex-1">
                     <p className="truncate font-bold">{g.title}</p>
                     <p className="truncate text-muted">{g.platform}</p>
                   </div>
+                  <BuyButton game={g} onBuy={actions.buy} />
                 </li>
               ))}
             </ul>

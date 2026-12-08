@@ -3,8 +3,9 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { GameCard } from '@/components/GameCard';
 import { Icon } from '@/components/Icon';
-import { PageHeader } from '@/components/PageHeader';
+import { AddButton, PageHeader } from '@/components/PageHeader';
 import { useCollection } from '@/data/useCollection';
+import { useGameActions } from '@/forms/gameActions';
 import {
   type CollectionFilters,
   genreOptions,
@@ -43,6 +44,7 @@ interface Props {
 
 export function Colecao({ filters, onFiltersChange, layout, onLayoutChange, focusSearch, onSearchFocused }: Props) {
   const { games, status } = useCollection();
+  const actions = useGameActions();
   const search = useRef<HTMLInputElement>(null);
   const [panelOpen, setPanelOpen] = useState(false);
   const panelId = useId();
@@ -91,6 +93,7 @@ export function Colecao({ filters, onFiltersChange, layout, onLayoutChange, focu
             Ctrl K
           </kbd>
         </label>
+        <AddButton onClick={() => actions.add()}>Adicionar jogo</AddButton>
       </PageHeader>
 
       <JogandoAgora summary={summary} />
@@ -200,7 +203,7 @@ export function Colecao({ filters, onFiltersChange, layout, onLayoutChange, focu
         >
           {visible.map((game) => (
             <li key={game.id} className="min-w-0">
-              <GameCard game={game} layout={layout} />
+              <GameCard game={game} layout={layout} onOpen={() => actions.edit(game)} />
             </li>
           ))}
         </ul>

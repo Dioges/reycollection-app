@@ -45,6 +45,12 @@ export interface Account {
 export interface Notice {
   id: number;
   text: string;
+  action?: NoticeAction; // botão no aviso, como o "Desfazer" de uma exclusão
+}
+
+export interface NoticeAction {
+  label: string;
+  run: () => void;
 }
 
 export interface CollectionSnapshot {
@@ -143,8 +149,8 @@ export class CollectionStore {
   }
 
   // Aviso rápido na tela (o Toast mostra). Público para as telas avisarem o resultado de uma ação.
-  notify(text: string): void {
-    this.set({ notice: { id: ++this.noticeCount, text } });
+  notify(text: string, action?: NoticeAction): void {
+    this.set({ notice: { id: ++this.noticeCount, text, action } });
   }
 
   private get games(): Game[] {
