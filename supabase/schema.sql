@@ -26,6 +26,61 @@ alter table public.collections add constraint collections_games_limits check (
   and pg_column_size(games) <= 5 * 1024 * 1024
 );
 
+-- Nota só em jogo finalizado. Num jogo com outro status a nota não pode aparecer nem mudar: ela tem que ser igual
+-- à que o mesmo jogo (mesmo id) tinha antes da gravação, e um jogo novo não finalizado vem sem nota. Assim a nota
+-- antiga de um jogo que saiu de "Finalizado" é guardada, os outros campos dele continuam editáveis, e vale o estado
+-- final da gravação (mudar o status para Finalizado e dar a nota juntos é permitido). Recusa com o código RC001,
+-- que o app traduz. A nota é lida como o app lê (normalizeGame em src/lib/model.ts): número de 0 a 10, ou texto
+-- com um número assim; o resto conta como sem nota. Ids repetidos: vale o primeiro, como no app.
+-- Testada em src/data/schema.test.ts (Postgres em memória, PGlite).
+create or replace function public.collections_check_ratings()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  if exists (
+    with
+      games as (
+        select 'new' as side, g.game, g.pos from jsonb_array_elements(new.games) with ordinality as g(game, pos)
+        union all
+        select 'old', g.game, g.pos
+        from jsonb_array_elements(case when tg_op = 'UPDATE' then old.games else '[]'::jsonb end)
+          with ordinality as g(game, pos)
+      ),
+      rated as (
+        select x.side, x.game->>'id' as id, x.game->>'status' as status, x.pos,
+          case when v.raw between 0 and 10 then v.raw end as rating
+        from games x
+        cross join lateral (
+          select case
+            when jsonb_typeof(x.game->'rating') = 'number' then (x.game->>'rating')::numeric
+            when trim(x.game->>'rating') ~ '^[0-9]{1,2}(\.[0-9]+)?$' then trim(x.game->>'rating')::numeric
+          end as raw
+        ) v
+        where jsonb_typeof(x.game) = 'object'
+      ),
+      previous as (
+        select distinct on (id) id, rating from rated where side = 'old' order by id, pos
+      )
+    select 1
+    from rated n
+    left join previous b on b.id = n.id
+    where n.side = 'new'
+      and n.status is distinct from 'Finalizado'
+      and n.rating is distinct from b.rating
+  ) then
+    raise exception 'Só jogos finalizados podem receber ou mudar a nota.' using errcode = 'RC001';
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists collections_check_ratings on public.collections;
+create trigger collections_check_ratings
+  before insert or update of games on public.collections
+  for each row execute function public.collections_check_ratings();
+
 -- Marca a coleção de uma sessão anônima cujos jogos foram levados para uma conta existente
 -- ("Já tem uma conta? Entrar"). A limpeza de cleanup-anonymous.sql apaga essas sessões depois de 30 dias.
 -- O app limpa a marca se o login não for concluído e a sessão anônima continuar em uso.
