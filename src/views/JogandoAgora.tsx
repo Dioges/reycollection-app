@@ -17,14 +17,14 @@ export function JogandoAgora({ summary }: { summary: Overview }) {
   return (
     <section
       aria-labelledby="jogando-agora"
-      className="mb-6 flex gap-4 rounded-2xl border border-line bg-surface p-3.5 md:gap-7 md:p-5"
+      className="mb-6 grid grid-cols-[6rem_1fr] gap-x-4 gap-y-3 rounded-2xl border border-line bg-surface p-3.5 md:grid-cols-[132px_1fr] md:gap-x-7 md:p-5 lg:grid-cols-[132px_1fr_auto]"
     >
       <GameCover
         game={game}
-        sizes="(max-width: 767px) 78px, 132px"
-        className="w-[78px] shrink-0 rounded-[10px] md:w-[132px] md:rounded-xl"
+        sizes="(max-width: 767px) 96px, 132px"
+        className="w-24 self-start rounded-[10px] md:row-span-2 md:w-[132px] md:rounded-xl"
       />
-      <div className="flex min-w-0 flex-1 flex-col gap-1.5 md:gap-2.5">
+      <div className="flex min-w-0 flex-col gap-1.5 md:gap-2.5">
         <h2 id="jogando-agora" className="text-[13px] font-bold text-accent-ink md:text-sm">
           Jogando agora
         </h2>
@@ -41,24 +41,24 @@ export function JogandoAgora({ summary }: { summary: Overview }) {
             </span>
           ))}
         </p>
-        <div className="mt-auto flex flex-wrap gap-2 pt-1">
-          <button
-            type="button"
-            onClick={() => void finish(game)}
-            className="h-11 rounded-[10px] bg-action px-4 text-[13px] font-semibold text-on-action hover:bg-action-hover md:h-10 md:text-sm"
-          >
-            Marcar como finalizado
-          </button>
-          <button
-            type="button"
-            onClick={() => actions.edit(game)}
-            className="h-11 rounded-[10px] border border-field bg-surface px-4 text-[13px] text-ink hover:bg-page md:h-10 md:text-sm"
-          >
-            Editar
-          </button>
-        </div>
       </div>
-      <div className="hidden w-56 shrink-0 flex-col gap-2.5 border-l border-line pl-6 lg:flex">
+      <div className="col-span-2 flex gap-2 md:col-span-1 md:self-end">
+        <button
+          type="button"
+          onClick={() => void finish(game)}
+          className="h-10 flex-1 rounded-[10px] bg-action px-3 text-xs font-semibold text-on-action hover:bg-action-hover md:px-4 md:text-sm"
+        >
+          Marcar como finalizado
+        </button>
+        <button
+          type="button"
+          onClick={() => actions.edit(game)}
+          className="h-10 flex-none rounded-[10px] border border-field bg-surface px-3 text-xs text-ink hover:bg-page md:px-4 md:text-sm"
+        >
+          Editar
+        </button>
+      </div>
+      <div className="hidden w-56 flex-col gap-2.5 border-l border-line pl-6 lg:row-span-2 lg:flex">
         {others.length > 0 && (
           <>
             <h3 className="text-xs text-muted">Também jogando</h3>
