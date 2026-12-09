@@ -161,7 +161,7 @@ export function Inicio() {
             ))}
           </div>
         ) : o.recent.length ? (
-          <ul className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-1 md:mx-0 md:grid md:grid-cols-6 md:gap-[18px] md:overflow-visible md:px-0">
+          <ul className="no-scrollbar -mx-4 flex gap-3 overflow-x-auto px-4 pb-1 md:mx-0 md:grid md:grid-cols-6 md:gap-[18px] md:overflow-visible md:px-0">
             {o.recent.slice(0, 6).map((g) => (
               <li key={g.id} data-testid="recente" className="relative w-[104px] shrink-0 md:w-auto">
                 <button

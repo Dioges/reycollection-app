@@ -3,6 +3,7 @@
 import { Suspense, useDeferredValue, useEffect, useId, useRef, useState } from 'react';
 import { idleLazy } from '@/app/idleLazy';
 import { GameCard } from '@/components/GameCard';
+import { FilterSelect } from '@/components/FilterSelect';
 import { Icon } from '@/components/Icon';
 import { AddButton, PageHeader } from '@/components/PageHeader';
 import { Skeleton } from '@/components/Skeleton';
@@ -112,18 +113,18 @@ export function Colecao({ filters, onFiltersChange, layout, onLayoutChange, focu
     });
   const summary = overview(games);
   const sortSelect = (className: string) => (
-    <select
+    <FilterSelect
       aria-label="Ordenar"
       value={f.sort}
       onChange={(e) => set({ sort: e.target.value as SortKey })}
-      className={`${CONTROL} ${className}`}
+      wrapperClassName={className}
     >
       {Object.entries(SORT_LABELS).map(([value, label]) => (
         <option key={value} value={value}>
           {label}
         </option>
       ))}
-    </select>
+    </FilterSelect>
   );
   const panelFilters = [f.platform, f.genre, f.media].filter(Boolean).length;
   const filtered = panelFilters > 0 || f.status !== '' || f.query.trim() !== '';
@@ -169,7 +170,7 @@ export function Colecao({ filters, onFiltersChange, layout, onLayoutChange, focu
         <div
           role="group"
           aria-label="Status"
-          className="-mx-4 flex w-[calc(100%+2rem)] gap-2 overflow-x-auto px-4 md:mx-0 md:w-auto md:gap-0 md:rounded-[10px] md:bg-line md:p-[3px]"
+          className="no-scrollbar -mx-4 flex w-[calc(100%+2rem)] gap-2 overflow-x-auto px-4 md:mx-0 md:w-auto md:gap-0 md:rounded-[10px] md:bg-line md:p-[3px]"
         >
           {STATUS_TABS.map(([value, label]) => (
             <button
@@ -223,38 +224,41 @@ export function Colecao({ filters, onFiltersChange, layout, onLayoutChange, focu
         </div>
 
         <div id={panelId} className={`${panelOpen ? 'grid' : 'hidden'} w-full grid-cols-1 gap-2 md:flex md:w-full`}>
-          <select
+          <FilterSelect
             aria-label="Plataforma"
             value={f.platform}
+            active={f.platform !== ''}
             onChange={(e) => set({ platform: e.target.value })}
-            className={`${CONTROL} md:max-w-48`}
+            wrapperClassName="md:w-48"
           >
             <option value="">Todas as plataformas</option>
             {platforms.map((name) => (
               <option key={name}>{name}</option>
             ))}
-          </select>
-          <select
+          </FilterSelect>
+          <FilterSelect
             aria-label="Gênero"
             value={f.genre}
+            active={f.genre !== ''}
             onChange={(e) => set({ genre: e.target.value })}
-            className={`${CONTROL} md:max-w-48`}
+            wrapperClassName="md:w-48"
           >
             <option value="">Todos os gêneros</option>
             {genres.map((name) => (
               <option key={name}>{name}</option>
             ))}
-          </select>
-          <select
+          </FilterSelect>
+          <FilterSelect
             aria-label="Mídia"
             value={f.media}
+            active={f.media !== ''}
             onChange={(e) => set({ media: e.target.value as MediaFilter })}
-            className={`${CONTROL} md:max-w-48`}
+            wrapperClassName="md:w-48"
           >
             <option value="">Físico e digital</option>
             <option value="fisico">Só físicos</option>
             <option value="digital">Só digitais</option>
-          </select>
+          </FilterSelect>
           {/* No celular a ordem fica aqui dentro, para a linha de baixo caber Filtros e os três botões. */}
           {sortSelect('md:hidden')}
         </div>

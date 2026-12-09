@@ -139,3 +139,37 @@ test('coleção grande aparece aos poucos: 60 jogos e mais ao rolar até o fim',
   await search.fill('');
   await expect(cards).toHaveCount(60);
 });
+
+test('filtros: o que está em uso fica marcado, e combinar Plataforma, Gênero e Mídia continua filtrando', async ({
+  page,
+}) => {
+  await openApp(page, 'colecao', {
+    games: [
+      game('a', 'Zelda', 'Nintendo Switch', { genre: 'Aventura' }),
+      game('b', 'Mario Kart World', 'Nintendo Switch', { genre: 'Corrida', digital: true }),
+      game('c', 'Hades', 'PC', { genre: 'Aventura', digital: true }),
+    ],
+  });
+  const platform = page.getByRole('combobox', { name: 'Plataforma' });
+  const genre = page.getByRole('combobox', { name: 'Gênero' });
+  const media = page.getByRole('combobox', { name: 'Mídia' });
+  for (const select of [platform, genre, media]) await expect(select).not.toHaveAttribute('data-active');
+
+  await platform.selectOption('Nintendo Switch');
+  await expect(platform).toHaveAttribute('data-active', 'true');
+  await expect(page.getByTestId('cartao-jogo')).toHaveCount(2);
+  await genre.selectOption('Aventura');
+  await expect(genre).toHaveAttribute('data-active', 'true');
+  await expect(page.getByTestId('cartao-jogo')).toHaveCount(1);
+  await expect(page.getByTestId('cartao-jogo')).toContainText('Zelda');
+  await genre.selectOption('');
+  await media.selectOption('digital');
+  await expect(page.getByTestId('cartao-jogo')).toHaveCount(1);
+  await expect(page.getByTestId('cartao-jogo')).toContainText('Mario Kart World');
+
+  await platform.selectOption('');
+  await media.selectOption('');
+  for (const select of [platform, genre, media]) await expect(select).not.toHaveAttribute('data-active');
+  await expect(page.getByRole('combobox', { name: 'Ordenar' })).not.toHaveAttribute('data-active');
+  await expect(page.getByTestId('cartao-jogo')).toHaveCount(3);
+});

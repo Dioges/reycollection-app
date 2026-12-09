@@ -71,7 +71,7 @@ function Carousel({ summary }: { summary: Overview }) {
         {/* No celular cada cartão ocupa 88% da largura: a ponta do próximo aparece e mostra que dá para arrastar. */}
         <ul
           ref={track}
-          className="relative flex min-w-0 flex-1 snap-x snap-mandatory gap-3 overflow-x-auto scroll-smooth [scrollbar-width:none] motion-reduce:scroll-auto md:gap-5"
+          className="relative flex min-w-0 flex-1 snap-x snap-mandatory gap-3 overflow-x-auto no-scrollbar scroll-smooth motion-reduce:scroll-auto md:gap-5"
         >
           {games.map((g, i) => (
             <li

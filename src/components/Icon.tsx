@@ -58,6 +58,7 @@ const PATHS = {
   check: <path d="m6 12.5 4 4 8-9" />,
   anterior: <path d="m14.5 6-6 6 6 6" />,
   proximo: <path d="m9.5 6 6 6-6 6" />,
+  abaixo: <path d="m6 9.5 6 6 6-6" />,
 } satisfies Record<string, ReactNode>;
 
 export type IconName = keyof typeof PATHS;

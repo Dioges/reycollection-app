@@ -189,3 +189,17 @@ test('no formulário, a nota de jogo não finalizado aparece travada com a dica,
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow).toBeLessThanOrEqual(0);
 });
+
+test('as faixas que rolam para o lado não mostram barra de rolagem', async ({ page }) => {
+  await openApp(page, 'colecao');
+  const hidden = (locator: ReturnType<typeof page.getByRole>) =>
+    locator.evaluate((element) => getComputedStyle(element).scrollbarWidth);
+  await expect.poll(() => hidden(page.getByRole('group', { name: 'Status' }))).toBe('none');
+  await expect.poll(() => hidden(page.getByRole('region', { name: 'Jogando agora' }).getByRole('list'))).toBe('none');
+  // A faixa continua rolando com o dedo (rolagem nativa).
+  const status = page.getByRole('group', { name: 'Status' });
+  await status.evaluate((element) => element.scrollBy({ left: 200 }));
+  await expect.poll(() => status.evaluate((element) => element.scrollLeft)).toBeGreaterThan(0);
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
+});

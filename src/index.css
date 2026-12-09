@@ -112,3 +112,70 @@
     @apply bg-page font-sans text-ink antialiased;
   }
 }
+
+/* Faixas que rolam para o lado (status da Coleção, recentes do Início, "Jogando agora"): sem a barra de rolagem,
+   que no celular aparecia como uma barra preta embaixo dos botões. A rolagem continua (dedo, trackpad, mouse).
+   scrollbar-width cobre Firefox e Chrome novos; ::-webkit-scrollbar, o Safari (iPhone) e Chrome antigos. */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Lista aberta dos filtros (FilterSelect) no computador, com o visual do app: o <select> estilizável dos
+   navegadores novos (Chrome e Edge). Nos outros, e no celular (onde a lista do sistema abre como uma folha grande,
+   boa para o dedo), fica a lista do sistema. A seta é a do componente, então a do navegador some. */
+@media (hover: hover) and (pointer: fine) {
+  @supports (appearance: base-select) {
+    .rc-select,
+    .rc-select::picker(select) {
+      appearance: base-select;
+    }
+    /* No modo estilizável o texto não centra sozinho na altura da caixa. */
+    .rc-select {
+      align-items: center;
+    }
+    .rc-select::picker-icon {
+      display: none;
+    }
+    .rc-select::picker(select) {
+      margin-block: 4px;
+      padding: 4px;
+      min-width: anchor-size(width);
+      /* Abre para baixo do filtro; só vira para cima se não couber. (O padrão escolhe o lado com mais espaço,
+         e a lista abria por cima do "Jogando agora".) */
+      position-try-order: normal;
+      max-height: min(20rem, 60vh);
+      overflow-y: auto;
+      border: 1px solid var(--rc-line-strong);
+      border-radius: 12px;
+      background: var(--rc-surface);
+      color: var(--rc-ink);
+      box-shadow: 0 10px 28px rgb(17 21 28 / 0.14);
+    }
+    .rc-select option {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 34px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+    .rc-select option:hover,
+    .rc-select option:focus-visible {
+      outline: none;
+      background: var(--rc-page);
+    }
+    .rc-select option:checked {
+      font-weight: 600;
+    }
+    .rc-select option::checkmark {
+      order: 1;
+      margin-left: auto;
+      color: var(--rc-accent-ink);
+    }
+  }
+}
