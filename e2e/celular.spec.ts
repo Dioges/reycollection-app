@@ -136,3 +136,12 @@ test('na Coleção, Filtros e os botões de visão dividem a linha e a ordem fic
   await ordem.selectOption('title');
   await expect(ordem).toHaveValue('title');
 });
+
+test('a grade da Coleção mostra 3 jogos por linha no celular', async ({ page }) => {
+  await openApp(page, 'colecao');
+  const cards = page.getByTestId('cartao-jogo');
+  const [a, b, c, d] = await Promise.all([0, 1, 2, 3].map(async (i) => (await cards.nth(i).boundingBox())!));
+  expect(Math.abs(a.y - b.y)).toBeLessThan(2);
+  expect(Math.abs(a.y - c.y)).toBeLessThan(2);
+  expect(d.y).toBeGreaterThan(a.y + a.height); // o quarto já está na linha de baixo
+});

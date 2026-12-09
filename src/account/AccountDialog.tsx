@@ -6,6 +6,7 @@ import type { AuthMode, CollectionStore } from '@/data/collectionStore';
 import { openPanel } from '@/app/panels';
 import { useCollection, useCollectionStore } from '@/data/useCollection';
 import { Modal } from '@/forms/Modal';
+import { ProviderIcon } from '@/components/ProviderIcon';
 import { BUTTON, BUTTON_PRIMARY } from '@/forms/styles';
 import {
   backupFileName,
@@ -230,9 +231,7 @@ export function AccountDialog({ onClose }: { onClose: () => void }) {
                       onClick={() => authenticate(provider, 'link')}
                       className={OPTION}
                     >
-                      <span aria-hidden="true" className={MARK}>
-                        {name[0]}
-                      </span>
+                      <ProviderIcon provider={provider} />
                       Continuar com {name}
                     </button>
                   ))}
@@ -246,9 +245,7 @@ export function AccountDialog({ onClose }: { onClose: () => void }) {
                       onClick={() => authenticate(provider, 'signin')}
                       className={OPTION}
                     >
-                      <span aria-hidden="true" className={MARK}>
-                        {name[0]}
-                      </span>
+                      <ProviderIcon provider={provider} />
                       Entrar com {name}
                     </button>
                   ))}

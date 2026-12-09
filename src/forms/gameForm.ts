@@ -64,6 +64,27 @@ export function coverDetails(result: SearchResult): string {
   return [year, (result.platforms || []).join(', '), credit].filter(Boolean).join(' · ');
 }
 
+// Máscara da nota: só 0 a 10, com uma casa decimal ("8,5"). Devolve o valor guardado ("8.5"), ou o anterior se o
+// que foi digitado não vale (letra, 11, duas casas...). Aceita vírgula ou ponto.
+export function ratingFromInput(text: string, previous: string): string {
+  const typed = text.trim().replaceAll(',', '.');
+  if (typed === '') return '';
+  if (!/^\d{1,2}(\.\d?)?$/.test(typed) || /^0\d/.test(typed)) return previous;
+  return Number(typed) <= 10 ? typed : previous;
+}
+export const ratingDisplay = (value: string) => value.replace('.', ',');
+
+// Máscara do preço em reais: os dígitos digitados entram pelos centavos ("1", "9", "9", "0" → R$ 19,90).
+// Guarda o valor com ponto ("19.90"); vazio quando é zero. Até R$ 9.999.999,99.
+export function priceFromInput(text: string): string {
+  const cents = Number(text.replace(/\D/g, '').slice(0, 9));
+  return cents ? (cents / 100).toFixed(2) : '';
+}
+export function priceDisplay(value: string): string {
+  const number = Number(value);
+  return number > 0 ? number.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) : '';
+}
+
 export function initialValues(game: Game | null, mode: FormMode, today: string, wishlist = false): FormValues {
   return {
     title: game?.title ?? '',

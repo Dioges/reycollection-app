@@ -10,8 +10,9 @@ const GAMES = [
 ];
 
 test('saudação e resumo contam só os jogos possuídos', async ({ page }) => {
+  await page.clock.setFixedTime(new Date(2026, 11, 9, 15, 0)); // a saudação depende da hora do aparelho
   await openApp(page, 'inicio', { games: GAMES });
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Olá, Pessoa.');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Boa tarde, Pessoa.');
   await expect(page.getByTestId('resumo-total')).toContainText('3na coleção1 desejado');
   await expect(page.getByTestId('resumo-finalizados')).toContainText('1 33%');
   await expect(page.getByRole('progressbar', { name: 'Parte da coleção já finalizada' })).toHaveAttribute(

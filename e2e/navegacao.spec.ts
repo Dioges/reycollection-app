@@ -3,14 +3,14 @@ import { expect, mainNav, openApp, test } from './helpers.ts';
 
 test('abre cada tela pela barra de ícones e marca a atual', async ({ page }) => {
   await openApp(page);
-  await expect(page.getByRole('heading', { level: 1, name: 'Olá, Pessoa' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: /, Pessoa$/ })).toBeVisible();
   await expect(page).toHaveTitle('Visão geral · Rey Collection');
 
   for (const [link, title, hash] of [
     ['Coleção', 'Minha coleção', '#colecao'],
     ['Desejos', 'Lista de desejos', '#wishlist'],
     ['Números', 'Seus números', '#numeros'],
-    ['Início', 'Olá, Pessoa', '#inicio'],
+    ['Início', /, Pessoa$/, '#inicio'],
   ]) {
     await mainNav(page).getByRole('link', { name: link }).click();
     await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible();
@@ -38,7 +38,7 @@ test('o botão Voltar do navegador volta para a tela anterior', async ({ page })
 
 test('um endereço desconhecido abre a tela inicial', async ({ page }) => {
   await openApp(page, 'nao-existe');
-  await expect(page.getByRole('heading', { level: 1, name: 'Olá, Pessoa' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: /, Pessoa$/ })).toBeVisible();
 });
 
 test('o tema escuro fica salvo depois de recarregar', async ({ page }) => {

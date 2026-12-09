@@ -40,14 +40,14 @@ test('Comprei! registra a compra e move o jogo para a coleção', async ({ page 
   const buy = page.getByRole('button', { name: 'Comprei! Hollow Knight: Silksong' });
   await buy.click();
   await expect(dialog(page)).toContainText('REGISTRAR COMPRA');
-  await expect(dialog(page).getByLabel('Preço pago (R$)')).toBeFocused();
+  await expect(dialog(page).getByLabel('Preço pago')).toBeFocused();
   await dialog(page).getByRole('button', { name: 'Cancelar' }).click();
   expect((await remoteGame(page, 'eeeee'))?.wishlist).toBe(true);
 
   // Salvar com o preço.
   const before = (await remoteGame(page, 'eeeee'))!.addedAt;
   await buy.click();
-  await dialog(page).getByLabel('Preço pago (R$)').fill('149.90');
+  await dialog(page).getByLabel('Preço pago').fill('149.90');
   await dialog(page).getByRole('button', { name: 'Mover para a coleção' }).click();
   await expect(page.getByTestId('aviso')).toHaveText('“Hollow Knight: Silksong” agora está na sua coleção.');
   const saved = await remoteGame(page, 'eeeee');

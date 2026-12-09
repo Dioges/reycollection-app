@@ -39,7 +39,7 @@ test('Esc e o × fecham a janela', async ({ page }) => {
 // Depois do clique, o navegador iria para a página de login; os botões ficam travados até lá.
 test('conta anônima: vincular o Google mantém a coleção desta sessão', async ({ page }) => {
   await openApp(page, 'inicio', { user: 'anonymous' });
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Olá.');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(/^(Bom dia|Boa tarde|Boa noite), colecionador\.$/);
   await page.getByRole('button', { name: 'Sua conta: salvar coleção' }).click();
   const account = dialog(page);
   await expect(account.getByRole('heading', { name: 'Acesse sua coleção' })).toBeVisible();

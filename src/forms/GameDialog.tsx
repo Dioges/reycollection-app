@@ -21,6 +21,7 @@ import {
 import { CoverPicker } from './CoverPicker';
 import { IgdbSearch } from './IgdbSearch';
 import { Modal } from './Modal';
+import { PriceInput, RatingInput } from './MaskedInputs';
 import { BUTTON, BUTTON_PRIMARY, INPUT, LABEL } from './styles';
 
 export function GameDialog({
@@ -230,28 +231,11 @@ export function GameDialog({
               )}
               <label className={LABEL}>
                 Nota (0 a 10)
-                <input
-                  type="number"
-                  inputMode="decimal"
-                  min={0}
-                  max={10}
-                  step={0.1}
-                  value={values.rating}
-                  onChange={(e) => set({ rating: e.target.value })}
-                  className={INPUT}
-                />
+                <RatingInput value={values.rating} onChange={(rating) => set({ rating })} />
               </label>
               <label className={LABEL}>
-                Preço pago (R$)
-                <input
-                  type="number"
-                  inputMode="decimal"
-                  min={0}
-                  step={0.01}
-                  value={values.price}
-                  onChange={(e) => set({ price: e.target.value })}
-                  className={INPUT}
-                />
+                Preço pago
+                <PriceInput value={values.price} onChange={(price) => set({ price })} />
               </label>
               <label className={LABEL}>
                 Data da compra

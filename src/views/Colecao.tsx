@@ -39,7 +39,7 @@ const STATUS_TABS: [Status | '', string][] = [
 ];
 
 const GRID: Record<Layout, string> = {
-  grade: 'grid grid-cols-2 gap-x-3.5 gap-y-5 sm:grid-cols-3 lg:grid-cols-5 xl:grid-cols-6 md:gap-x-5',
+  grade: 'grid grid-cols-3 gap-x-2.5 gap-y-4 sm:gap-x-3.5 sm:gap-y-5 lg:grid-cols-5 xl:grid-cols-6 md:gap-x-5',
   lista: 'grid gap-2 lg:grid-cols-2',
 };
 

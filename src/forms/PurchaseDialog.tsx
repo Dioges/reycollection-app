@@ -7,6 +7,7 @@ import { todayLocal } from '@/lib/format';
 import type { Game } from '@/lib/types';
 import { buildGame, initialCover, initialValues } from './gameForm';
 import { Modal } from './Modal';
+import { PriceInput } from './MaskedInputs';
 import { BUTTON, BUTTON_PRIMARY, INPUT, LABEL } from './styles';
 
 export function PurchaseDialog({ game, onClose }: { game: Game; onClose: () => void }) {
@@ -54,16 +55,11 @@ export function PurchaseDialog({ game, onClose }: { game: Game; onClose: () => v
             />
           </label>
           <label className={LABEL}>
-            Preço pago (R$)
-            <input
-              ref={priceRef}
-              type="number"
-              inputMode="decimal"
-              min={0}
-              step={0.01}
+            Preço pago
+            <PriceInput
+              inputRef={priceRef}
               value={values.price}
-              onChange={(e) => setValues({ ...values, price: e.target.value })}
-              className={INPUT}
+              onChange={(price) => setValues({ ...values, price })}
             />
           </label>
         </div>

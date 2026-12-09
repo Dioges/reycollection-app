@@ -260,3 +260,33 @@ test('alterações de outro dispositivo aparecem ao voltar para a aba', async ({
     expect.arrayContaining(['Jogo do celular', 'Elden Ring (editado no celular)']),
   );
 });
+
+test('Nota aceita só 0 a 10 e Preço pago vira reais', async ({ page }) => {
+  await openManualForm(page);
+  const form = dialog(page);
+  await form.getByLabel('Título').fill('Celeste');
+  await form.getByLabel('Plataforma').selectOption('PC');
+
+  const rating = form.getByLabel('Nota (0 a 10)');
+  await rating.pressSequentially('12'); // o 2 faria 12: fica só o 1
+  await expect(rating).toHaveValue('1');
+  await rating.clear();
+  await rating.pressSequentially('8,5');
+  await expect(rating).toHaveValue('8,5');
+  await rating.pressSequentially('7'); // uma casa decimal só
+  await expect(rating).toHaveValue('8,5');
+  await rating.pressSequentially('x');
+  await expect(rating).toHaveValue('8,5');
+
+  const price = form.getByLabel('Preço pago');
+  await price.pressSequentially('1990');
+  await expect(price).toHaveValue(/^R\$\s19,90$/);
+  await price.pressSequentially('0');
+  await expect(price).toHaveValue(/^R\$\s199,00$/);
+  await price.press('Backspace');
+  await expect(price).toHaveValue(/^R\$\s19,90$/);
+
+  await form.getByRole('button', { name: 'Adicionar à coleção' }).click();
+  await expect(dialog(page)).toHaveCount(0);
+  expect((await remoteGames(page)).find((g) => g.title === 'Celeste')).toMatchObject({ rating: 8.5, price: 19.9 });
+});

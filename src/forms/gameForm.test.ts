@@ -12,6 +12,10 @@ import {
   initialValues,
   NO_COVER,
   platformGroups,
+  priceDisplay,
+  priceFromInput,
+  ratingDisplay,
+  ratingFromInput,
   withStatus,
 } from './gameForm';
 
@@ -214,5 +218,54 @@ describe('busca de capa', () => {
       }),
     ).toBe('2023 · PC · SteamGridDB, por Ana');
     expect(coverDetails({ id: 1, name: 'A' })).toBe('IGDB');
+  });
+});
+
+describe('máscara da nota', () => {
+  it('aceita 0 a 10 com uma casa decimal, com vírgula ou ponto', () => {
+    expect(ratingFromInput('8', '')).toBe('8');
+    expect(ratingFromInput('8,5', '8')).toBe('8.5');
+    expect(ratingFromInput('8.5', '8')).toBe('8.5');
+    expect(ratingFromInput('10', '1')).toBe('10');
+    expect(ratingFromInput('10.0', '10')).toBe('10.0');
+    expect(ratingFromInput('0', '')).toBe('0');
+    expect(ratingFromInput('', '8.5')).toBe('');
+  });
+  it('mantém o valor anterior quando o que foi digitado não vale', () => {
+    expect(ratingFromInput('11', '1')).toBe('1');
+    expect(ratingFromInput('10.5', '10')).toBe('10');
+    expect(ratingFromInput('8.55', '8.5')).toBe('8.5');
+    expect(ratingFromInput('abc', '8')).toBe('8');
+    expect(ratingFromInput('05', '0')).toBe('0');
+    expect(ratingFromInput('-1', '')).toBe('');
+  });
+  it('mostra com vírgula', () => {
+    expect(ratingDisplay('8.5')).toBe('8,5');
+    expect(ratingDisplay('')).toBe('');
+  });
+});
+
+describe('máscara do preço em reais', () => {
+  it('os dígitos entram pelos centavos', () => {
+    expect(priceFromInput('1')).toBe('0.01');
+    expect(priceFromInput('R$ 0,01')).toBe('0.01');
+    expect(priceFromInput('1990')).toBe('19.90');
+    expect(priceFromInput('149.90')).toBe('149.90'); // colar ou digitar "149.90" dá R$ 149,90
+    expect(priceFromInput('R$ 1.234,56')).toBe('1234.56');
+  });
+  it('apagar tira o último dígito e zero fica vazio', () => {
+    expect(priceFromInput('R$ 1,2')).toBe('0.12');
+    expect(priceFromInput('')).toBe('');
+    expect(priceFromInput('0')).toBe('');
+    expect(priceFromInput('abc')).toBe('');
+  });
+  it('limita em R$ 9.999.999,99', () => {
+    expect(priceFromInput('12345678901')).toBe('1234567.89');
+  });
+  it('mostra em reais', () => {
+    expect(priceDisplay('19.90').replace(/\s/g, ' ')).toBe('R$ 19,90');
+    expect(priceDisplay('1234.5').replace(/\s/g, ' ')).toBe('R$ 1.234,50');
+    expect(priceDisplay('')).toBe('');
+    expect(priceDisplay('0')).toBe('');
   });
 });

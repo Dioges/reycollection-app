@@ -1,5 +1,5 @@
 // Tela inicial: resumo da coleção, jogos adicionados por último, plataformas e os desejos no radar.
-import type { ReactNode } from 'react';
+import { type ReactNode, useState } from 'react';
 import { AccountButton } from '@/account/AccountButton';
 import { ThemeToggle } from '@/app/ThemeToggle';
 import { BarList } from '@/components/Charts';
@@ -11,6 +11,7 @@ import { loadingShape } from '@/data/loadingShape';
 import { useCollection } from '@/data/useCollection';
 import { useGameActions } from '@/forms/gameActions';
 import { overview, wishes } from '@/lib/collection';
+import { greeting } from '@/lib/greeting';
 import { money, plural } from '@/lib/format';
 import { BuyButton } from './BuyButton';
 import { JogandoAgora } from './JogandoAgora';
@@ -83,6 +84,7 @@ const Empty = ({ hidden = false, children }: { hidden?: boolean; children: React
 export function Inicio() {
   const { games, account, status } = useCollection();
   const actions = useGameActions();
+  const [now] = useState(() => new Date()); // a hora da saudação é lida ao abrir a tela, não a cada render
   const o = overview(games);
   const radar = wishes(games)
     .sort((a, b) => b.addedAt - a.addedAt)
@@ -95,7 +97,7 @@ export function Inicio() {
 
   return (
     <>
-      <PageHeader title={firstName ? `Olá, ${firstName}` : 'Olá'} subtitle="Sua coleção hoje.">
+      <PageHeader title={greeting(now, firstName)} subtitle="Sua coleção hoje.">
         <div className="-mt-1 flex items-center gap-1 self-start md:hidden">
           <ThemeToggle className="grid size-11 place-items-center rounded-xl text-muted hover:bg-line" />
           <AccountButton className="hover:bg-line" />

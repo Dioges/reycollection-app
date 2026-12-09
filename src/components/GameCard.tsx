@@ -134,7 +134,9 @@ export function GameCard({
           <PlatformDot platform={game.platform} />
           <span className="truncate">{game.platform}</span>
           {game.digital && <DigitalTag />}
-          <span className="ml-auto shrink-0 text-ink">{ratingText(game)}</span>
+          <span className={`ml-auto shrink-0 text-ink ${game.rating === '' ? 'max-sm:hidden' : ''}`}>
+            {ratingText(game)}
+          </span>
         </p>
       </div>
     </article>

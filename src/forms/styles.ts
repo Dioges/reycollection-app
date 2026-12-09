@@ -7,5 +7,5 @@ export const BUTTON =
   'h-11 rounded-[10px] border border-field bg-surface px-4 text-sm font-medium text-ink hover:bg-page ' +
   'disabled:opacity-50 md:h-10';
 export const BUTTON_PRIMARY =
-  'h-11 rounded-[10px] bg-rail px-4 text-sm font-semibold text-white hover:bg-rail-active disabled:opacity-50 md:h-10';
+  'h-11 rounded-[10px] bg-action px-4 text-sm font-semibold text-on-action hover:bg-action-hover disabled:opacity-50 md:h-10';
 export const LABEL = 'flex flex-col gap-1.5 text-[13px] font-medium text-muted';
