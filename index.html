@@ -16,15 +16,8 @@
     <!-- Abre a conexão com o Supabase (endereço, criptografia) enquanto o JavaScript ainda baixa: quando o app
          pede a sessão e a coleção, a conexão já está pronta. crossorigin: o app chama o Supabase com fetch (CORS). -->
     <link rel="preconnect" href="https://ckdionqrxycnxobbshmj.supabase.co" crossorigin />
-    <!-- Aplica o tema antes de o React carregar, para a página não piscar clara quando o tema é escuro.
-         Mesma regra do app atual: a escolha salva em rey-theme; sem escolha, a preferência do sistema. -->
-    <script>
-      try {
-        var tema = localStorage.getItem('rey-theme');
-        if (tema === 'dark' || (!tema && matchMedia('(prefers-color-scheme: dark)').matches))
-          document.documentElement.classList.add('dark');
-      } catch (e) {}
-    </script>
+    <!-- Aplica o tema antes de o React carregar (sem piscar claro no tema escuro): veja public/theme.js. -->
+    <script src="/theme.js"></script>
   </head>
   <body>
     <div id="root"></div>
