@@ -55,7 +55,7 @@ export function AppShell({ view, children }: { view: View; children: ReactNode }
         type="button"
         aria-label={addLabel}
         onClick={() => actions.add(view === 'wishlist')}
-        className="fixed right-4 bottom-[calc(72px+env(safe-area-inset-bottom))] z-30 grid size-14 place-items-center rounded-[18px] bg-rail text-accent shadow-[0_10px_24px_rgba(17,21,28,.35)] group-has-[[data-selecao]]/app:hidden md:hidden"
+        className="fixed right-4 bottom-[calc(72px+env(safe-area-inset-bottom))] z-30 grid size-14 place-items-center rounded-[18px] bg-action text-accent dark:text-on-action shadow-[0_10px_24px_rgba(17,21,28,.35)] group-has-[[data-selecao]]/app:hidden md:hidden"
       >
         <Icon name="mais" className="size-7" />
       </button>

@@ -54,7 +54,7 @@ function SelectMark({
   onCover?: boolean;
   className?: string;
 }) {
-  const empty = onCover ? 'border-white bg-black/25' : 'border-line-strong bg-surface';
+  const empty = onCover ? 'border-white bg-black/25' : 'border-field bg-surface';
   return (
     <span
       aria-hidden="true"

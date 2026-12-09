@@ -44,7 +44,7 @@ const GRID: Record<Layout, string> = {
 };
 
 const CONTROL =
-  'h-11 min-w-0 rounded-[10px] border border-line-strong bg-surface px-3 text-base text-ink md:h-[38px] md:text-[13px]';
+  'h-11 min-w-0 rounded-[10px] border border-field bg-surface px-3 text-base text-ink md:h-[38px] md:text-[13px]';
 
 interface Props {
   filters: CollectionFilters;
@@ -126,7 +126,7 @@ export function Colecao({ filters, onFiltersChange, layout, onLayoutChange, focu
   return (
     <>
       <PageHeader title="Minha coleção" subtitle={<span data-testid="contagem">{count}</span>}>
-        <label className="flex h-11 w-full items-center gap-2.5 rounded-[11px] border border-line-strong bg-surface px-3 text-muted md:h-[42px] md:w-[380px]">
+        <label className="flex h-11 w-full items-center gap-2.5 rounded-[11px] border border-field bg-surface px-3 text-muted md:h-[42px] md:w-[380px]">
           <Icon name="busca" className="size-4 shrink-0" />
           <input
             ref={search}
@@ -163,7 +163,7 @@ export function Colecao({ filters, onFiltersChange, layout, onLayoutChange, focu
               type="button"
               aria-pressed={f.status === value}
               onClick={() => set({ status: value })}
-              className="h-11 shrink-0 rounded-full border border-line-strong bg-surface px-3.5 text-[13px] whitespace-nowrap text-ink aria-pressed:border-rail aria-pressed:bg-rail aria-pressed:font-semibold aria-pressed:text-white md:h-8 md:rounded-lg md:border-0 md:bg-transparent md:px-3 md:text-muted md:aria-pressed:bg-surface md:aria-pressed:text-ink md:aria-pressed:shadow-sm"
+              className="h-11 shrink-0 rounded-full border border-field bg-surface px-3.5 text-[13px] whitespace-nowrap text-ink aria-pressed:border-action aria-pressed:bg-action aria-pressed:font-semibold aria-pressed:text-on-action md:h-8 md:rounded-lg md:border-0 md:bg-transparent md:px-3 md:text-muted md:aria-pressed:bg-surface md:aria-pressed:text-ink md:aria-pressed:shadow-sm"
             >
               {label}
             </button>
@@ -224,7 +224,7 @@ export function Colecao({ filters, onFiltersChange, layout, onLayoutChange, focu
             aria-pressed={selecting}
             disabled={!summary.total}
             onClick={() => setSelection(selecting ? null : new Set())}
-            className="grid size-11 place-items-center rounded-[10px] border border-line-strong bg-surface text-ink disabled:opacity-50 aria-pressed:border-rail aria-pressed:bg-rail aria-pressed:text-accent md:size-[38px]"
+            className="grid size-11 place-items-center rounded-[10px] border border-field bg-surface text-ink disabled:opacity-50 aria-pressed:border-action aria-pressed:bg-action aria-pressed:text-accent dark:aria-pressed:text-on-action md:size-[38px]"
           >
             <Icon name="selecionar" className="size-[18px]" />
           </button>
@@ -247,7 +247,7 @@ export function Colecao({ filters, onFiltersChange, layout, onLayoutChange, focu
               aria-label={value === 'grade' ? 'Ver em grade' : 'Ver em lista'}
               aria-pressed={layout === value}
               onClick={() => onLayoutChange(value)}
-              className="grid size-11 place-items-center rounded-[10px] border border-line-strong bg-surface text-ink aria-pressed:border-rail aria-pressed:bg-rail aria-pressed:text-white md:size-[38px]"
+              className="grid size-11 place-items-center rounded-[10px] border border-field bg-surface text-ink aria-pressed:border-action aria-pressed:bg-action aria-pressed:text-on-action md:size-[38px]"
             >
               <Icon name={value} className="size-4" />
             </button>

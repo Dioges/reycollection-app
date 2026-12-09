@@ -199,7 +199,7 @@ export function GameDialog({
                 {STATUSES.map((status) => (
                   <label
                     key={status}
-                    className="flex h-11 cursor-pointer items-center justify-center rounded-[10px] border border-line-strong text-sm has-checked:border-rail has-checked:bg-rail has-checked:font-semibold has-checked:text-white has-focus-visible:ring-3 has-focus-visible:ring-accent/40 md:h-10"
+                    className="flex h-11 cursor-pointer items-center justify-center rounded-[10px] border border-field text-sm has-checked:border-action has-checked:bg-action has-checked:font-semibold has-checked:text-on-action has-focus-visible:ring-3 has-focus-visible:ring-accent/40 md:h-10"
                   >
                     <input
                       type="radio"

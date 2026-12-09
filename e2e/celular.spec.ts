@@ -1,5 +1,5 @@
 // Casca do app no celular (Pixel 7): abas embaixo no lugar da barra de ícones, alvos de toque grandes.
-import { expect, mainNav, openApp, test } from './helpers.ts';
+import { expect, game, mainNav, openApp, test } from './helpers.ts';
 
 test('as abas de baixo navegam e a barra de ícones não aparece', async ({ page }) => {
   await openApp(page);
@@ -98,4 +98,27 @@ test('a barra da seleção fica acima das abas e esconde o botão +', async ({ p
   expect(Math.round(barBox.width)).toBe(page.viewportSize()!.width);
   await bar.getByRole('button', { name: 'Cancelar seleção' }).tap();
   await expect(page.getByRole('button', { name: 'Adicionar jogo' })).toBeVisible();
+});
+
+// Plataforma de nome longo na lista de desejos alargava a coluna única das grades e a página rolava para o lado.
+test('nenhuma tela rola para o lado, mesmo com plataforma de nome longo', async ({ page }) => {
+  const snes = 'Super Nintendo Entertainment System';
+  const games = [
+    game('1', 'Super Metroid', snes, { status: 'Finalizado', price: 180 }),
+    game('2', 'Zelda', 'Nintendo Switch', { status: 'Jogando', price: 349 }),
+    game('3', 'Hades', 'PC', { price: 60 }),
+    game('4', 'Pokémon Red', 'Game Boy', { price: 120 }),
+    game('5', 'Chrono Trigger', snes, { wishlist: true, price: 500 }),
+    game('6', 'Metroid Prime 4', 'Nintendo Switch 2', { wishlist: true, price: 350 }),
+  ];
+  await openApp(page, 'inicio', { games });
+  for (const view of ['inicio', 'colecao', 'wishlist', 'numeros']) {
+    await page.goto(`/#${view}`);
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    const { scroll, width } = await page.evaluate(() => ({
+      scroll: document.documentElement.scrollWidth,
+      width: document.documentElement.clientWidth,
+    }));
+    expect(scroll, `largura da página em #${view}`).toBe(width);
+  }
 });

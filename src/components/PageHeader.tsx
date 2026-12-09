@@ -33,9 +33,9 @@ export function AddButton({ onClick, children }: { onClick: () => void; children
     <button
       type="button"
       onClick={onClick}
-      className="hidden h-[42px] items-center gap-2 rounded-[11px] bg-rail px-4 text-sm font-semibold text-white hover:bg-rail-active md:flex"
+      className="hidden h-[42px] items-center gap-2 rounded-[11px] bg-action px-4 text-sm font-semibold text-on-action hover:bg-action-hover md:flex"
     >
-      <Icon name="mais" className="size-[18px] text-accent" />
+      <Icon name="mais" className="size-[18px] text-accent dark:text-on-action" />
       {children}
     </button>
   );

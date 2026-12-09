@@ -33,7 +33,7 @@ function Stat({
   return (
     <div
       data-testid={`resumo-${id}`}
-      className={`rounded-2xl p-3.5 md:p-[18px] ${dark ? 'bg-rail text-white' : 'border border-line bg-surface'}`}
+      className={`rounded-2xl p-3.5 md:p-[18px] ${dark ? 'bg-rail text-white dark:ring-1 dark:ring-line-strong' : 'border border-line bg-surface'}`}
     >
       <p className={`text-xs md:text-[13px] ${dark ? 'text-rail-muted' : 'text-muted'}`}>{label}</p>
       <p
@@ -179,7 +179,7 @@ export function Inicio() {
         )}
       </Section>
 
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <Section
           id="plataformas"
           title="Por plataforma"

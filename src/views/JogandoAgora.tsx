@@ -46,14 +46,14 @@ export function JogandoAgora({ summary }: { summary: Overview }) {
           <button
             type="button"
             onClick={() => void finish(game)}
-            className="h-11 rounded-[10px] bg-rail px-4 text-[13px] font-semibold text-white hover:bg-rail-active md:h-10 md:text-sm"
+            className="h-11 rounded-[10px] bg-action px-4 text-[13px] font-semibold text-on-action hover:bg-action-hover md:h-10 md:text-sm"
           >
             Marcar como finalizado
           </button>
           <button
             type="button"
             onClick={() => actions.edit(game)}
-            className="h-11 rounded-[10px] border border-line-strong bg-surface px-4 text-[13px] text-ink hover:bg-page md:h-10 md:text-sm"
+            className="h-11 rounded-[10px] border border-field bg-surface px-4 text-[13px] text-ink hover:bg-page md:h-10 md:text-sm"
           >
             Editar
           </button>

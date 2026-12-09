@@ -57,7 +57,11 @@
   --rc-muted: #6b7079;
   --rc-line: #eceef0;
   --rc-line-strong: #dcdfe2;
-  --rc-accent-ink: #a87a00; /* âmbar escurecido: texto âmbar legível sobre fundo claro */
+  --rc-field: #8e949b; /* borda de campos e botões: 3:1 sobre o cartão, o mínimo para ver onde clicar */
+  --rc-action: #11151c; /* botão principal: escuro no tema claro... */
+  --rc-on-action: #fff;
+  --rc-action-hover: #1f252f;
+  --rc-accent-ink: #855f00; /* âmbar escurecido: texto âmbar com 5:1 sobre a página e o cartão */
   --rc-progress: #2e8b47;
   color-scheme: light;
 }
@@ -68,6 +72,10 @@
   --rc-muted: #a2a6ac;
   --rc-line: #2d323a;
   --rc-line-strong: #3a4048;
+  --rc-field: #737a84;
+  --rc-action: #f4c752; /* ...e âmbar no escuro, onde um botão #11151c some contra a página #171b21 */
+  --rc-on-action: #11151c;
+  --rc-action-hover: #e8b93a;
   --rc-accent-ink: #f4c752;
   --rc-progress: #5fbf7d;
   color-scheme: dark;
@@ -82,6 +90,10 @@
   --color-muted: var(--rc-muted);
   --color-line: var(--rc-line);
   --color-line-strong: var(--rc-line-strong);
+  --color-field: var(--rc-field);
+  --color-action: var(--rc-action);
+  --color-on-action: var(--rc-on-action);
+  --color-action-hover: var(--rc-action-hover);
   --color-accent-ink: var(--rc-accent-ink);
   --color-progress: var(--rc-progress);
 }

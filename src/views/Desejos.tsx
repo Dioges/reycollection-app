@@ -25,11 +25,11 @@ export function Desejos() {
         <AddButton onClick={() => actions.add(true)}>Adicionar desejo</AddButton>
       </PageHeader>
       {status === 'connecting' && loadingShape().wishes ? (
-        <div className="grid gap-3 md:grid-cols-2 md:gap-5 xl:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2 md:gap-5 xl:grid-cols-3">
           <Skeletons count={3} className="h-[137px] rounded-2xl md:h-[162px]" />
         </div>
       ) : list.length ? (
-        <ul data-testid="jogos" className="grid gap-3 md:grid-cols-2 md:gap-5 xl:grid-cols-3">
+        <ul data-testid="jogos" className="grid grid-cols-1 gap-3 md:grid-cols-2 md:gap-5 xl:grid-cols-3">
           {list.map((g) => (
             <li key={g.id}>
               <article

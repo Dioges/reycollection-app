@@ -130,7 +130,7 @@ export function Numeros() {
   return (
     <>
       <PageHeader title="Seus números" subtitle="O que a sua coleção diz sobre você." />
-      <div className="grid gap-4 md:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
         <Panel title="Gastos por ano" aside={spent > 0 && `Total ${money(spent)}`} className="md:col-span-2">
           {skeleton ? (
             <Skeleton className="h-[166px] md:h-[182px]" />
@@ -152,7 +152,7 @@ export function Numeros() {
 
         <section
           aria-labelledby="painel-fila"
-          className="flex flex-col gap-2 rounded-2xl bg-rail p-4 text-white md:p-5"
+          className="flex flex-col gap-2 rounded-2xl bg-rail p-4 text-white dark:ring-1 dark:ring-line-strong md:p-5"
           data-testid="fila"
         >
           <h2 id="painel-fila" className="font-display text-base font-extrabold">
