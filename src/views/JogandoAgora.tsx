@@ -40,7 +40,7 @@ function Carousel({ summary }: { summary: Overview }) {
   const games = summary.playing;
   const { track, index, prev, next } = useCarousel(games.length);
   const arrow =
-    'grid size-11 place-items-center rounded-[10px] border border-field bg-surface text-ink hover:bg-page disabled:opacity-35 disabled:hover:bg-surface md:size-10';
+    'grid size-10 place-items-center rounded-[10px] border border-field bg-surface text-ink hover:bg-page disabled:opacity-35 disabled:hover:bg-surface';
   return (
     <section aria-labelledby="jogando-agora" aria-roledescription="carrossel" className={SECTION}>
       <div className="mb-3 flex items-center gap-3">
@@ -51,7 +51,8 @@ function Carousel({ summary }: { summary: Overview }) {
         <p aria-live="polite" className="text-[13px] text-muted" data-testid="jogando-posicao">
           {index + 1} de {games.length}
         </p>
-        <div className="ml-auto flex gap-2">
+        {/* No celular a troca é só arrastando: as setas aparecem a partir do tablet. */}
+        <div className="ml-auto hidden gap-2 md:flex">
           <button type="button" aria-label="Jogo anterior" disabled={index === 0} onClick={prev} className={arrow}>
             <Icon name="anterior" />
           </button>
@@ -92,7 +93,7 @@ function Carousel({ summary }: { summary: Overview }) {
 // O bloco cinza que guarda o lugar do destaque enquanto a coleção carrega, da mesma altura que ele vai ter.
 // O carrossel é mais alto que o destaque de um jogo só por causa da barra de cima (título, contador e setas).
 export function PlayingSkeleton({ count }: { count: number }) {
-  const height = count > 1 ? 'h-[266px] md:h-[270px]' : 'h-[210px] md:h-[218px]';
+  const height = count > 1 ? 'h-[242px] md:h-[270px]' : 'h-[210px] md:h-[218px]';
   return <Skeleton className={`mb-6 rounded-2xl ${height}`} />;
 }
 

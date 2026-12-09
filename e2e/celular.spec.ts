@@ -146,7 +146,7 @@ test('a grade da Coleção mostra 3 jogos por linha no celular', async ({ page }
   expect(d.y).toBeGreaterThan(a.y + a.height); // o quarto já está na linha de baixo
 });
 
-test('"Jogando agora" com vários jogos: arrastar troca o jogo e nada vaza para o lado', async ({ page }) => {
+test('"Jogando agora" com vários jogos: sem setas, arrastar troca o jogo e nada vaza para o lado', async ({ page }) => {
   await openApp(page, 'colecao', {
     games: [
       game('z', 'Zelda', 'Nintendo Switch', { status: 'Jogando', updatedAt: 3 }),
@@ -162,13 +162,12 @@ test('"Jogando agora" com vários jogos: arrastar troca o jogo e nada vaza para 
   await hero.getByRole('list').evaluate((track) => track.scrollBy({ left: track.clientWidth }));
   await expect(position).toHaveText('2 de 3');
 
-  // As setas também servem no celular, com alvo de toque de 44 px.
-  const next = hero.getByRole('button', { name: 'Próximo jogo' });
-  const box = await next.boundingBox();
-  expect(box?.width).toBeGreaterThanOrEqual(44);
-  expect(box?.height).toBeGreaterThanOrEqual(44);
-  await next.tap();
+  await hero.getByRole('list').evaluate((track) => track.scrollBy({ left: track.clientWidth }));
   await expect(position).toHaveText('3 de 3');
+
+  // No celular não há setas: a troca é só arrastando.
+  await expect(hero.getByRole('button', { name: 'Próximo jogo' })).toBeHidden();
+  await expect(hero.getByRole('button', { name: 'Jogo anterior' })).toBeHidden();
 
   // A página não ganha rolagem para o lado por causa da faixa.
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
