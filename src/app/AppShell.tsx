@@ -9,6 +9,7 @@ import { idleLazy } from './idleLazy';
 import { NavRail } from './NavRail';
 import { closePanel, usePanel } from './panels';
 import { VIEW_INFO, type View } from './routes';
+import { useServiceWorker } from './serviceWorker';
 import { Toast } from './Toast';
 
 // Fora do arquivo principal, baixadas logo depois de a página abrir (idleLazy).
@@ -19,6 +20,7 @@ export function AppShell({ view, children }: { view: View; children: ReactNode }
   const { saveStatus } = useCollection();
   const actions = useGameActions();
   const panel = usePanel();
+  useServiceWorker(); // guarda o app para abrir sem internet e avisa quando há versão nova
   const addLabel = view === 'wishlist' ? 'Adicionar desejo' : 'Adicionar jogo';
 
   useEffect(() => {

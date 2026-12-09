@@ -19,6 +19,8 @@ export default defineConfig({
     baseURL: `http://127.0.0.1:${PORT}`,
     channel,
     trace: 'off',
+    // O service worker buscaria arquivos e capas por fora das rotas simuladas; só e2e/pwa.spec.ts o libera.
+    serviceWorkers: 'block',
     viewport: { width: 1280, height: 900 },
   },
   projects: [
