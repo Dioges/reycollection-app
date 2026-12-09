@@ -8,7 +8,7 @@
 //
 // Regra importante: o snapshot nunca é alterado no lugar. Cada mudança cria um objeto novo (this.set), e a
 // lista de jogos também é sempre uma lista nova. O React compara referências (===) para saber se algo mudou.
-import type { AuthChangeEvent, Provider, Session, User } from '@supabase/supabase-js';
+import type { AuthChangeEvent, Provider, Session, User } from '@supabase/auth-js';
 import { applyLocalChanges, captureGames, mergeByNewest, normalizeGames, revertOperation } from '@/lib/model';
 import type { Game } from '@/lib/types';
 import { STORAGE_KEYS } from './config';

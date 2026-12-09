@@ -19,7 +19,9 @@
     "e2e": "playwright test"
   },
   "dependencies": {
-    "@supabase/supabase-js": "^2.120.0",
+    "@supabase/auth-js": "^2.120.0",
+    "@supabase/functions-js": "^2.120.0",
+    "@supabase/postgrest-js": "^2.120.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

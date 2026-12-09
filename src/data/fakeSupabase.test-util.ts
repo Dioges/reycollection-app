@@ -2,7 +2,7 @@
 // collections com select/insert/update encadeados. Permite simular o que é difícil de reproduzir na mão:
 // outro dispositivo gravando, rede caída, gravação recusada, troca de conta em outra aba.
 // (Nome .test-util.ts: fica fora do build do app, como os testes.)
-import type { AuthChangeEvent, Session, User } from '@supabase/supabase-js';
+import type { AuthChangeEvent, Session, User } from '@supabase/auth-js';
 import type { Db } from './database';
 
 export interface FakeRow {

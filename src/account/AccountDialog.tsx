@@ -1,6 +1,6 @@
 // Janela "Sua conta": vincular a coleção a uma conta (Google ou Apple), entrar numa conta que já existe, sair,
 // e exportar ou importar a coleção (backup JSON ou CSV do GameEye). No celular, sobe de baixo como uma folha.
-import type { Provider } from '@supabase/supabase-js';
+import type { Provider } from '@supabase/auth-js';
 import { type ReactNode, useEffect, useId, useRef, useState } from 'react';
 import type { AuthMode, CollectionStore } from '@/data/collectionStore';
 import { openPanel } from '@/app/panels';

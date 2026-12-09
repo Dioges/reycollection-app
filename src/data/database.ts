@@ -2,7 +2,9 @@
 // e o TypeScript reclama de um nome de coluna errado. Espelham a tabela de supabase/schema.sql.
 // (O Supabase também gera esse arquivo sozinho com "supabase gen types"; aqui são só duas tabelas, então
 // escrever à mão fica mais simples de ler.)
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { GoTrueClient } from '@supabase/auth-js';
+import type { FunctionsClient } from '@supabase/functions-js';
+import type { PostgrestClient } from '@supabase/postgrest-js';
 import type { Game } from '@/lib/types';
 
 export interface Database {
@@ -26,4 +28,9 @@ export interface Database {
 }
 
 export type CollectionRow = Database['public']['Tables']['collections']['Row'];
-export type Db = SupabaseClient<Database>;
+// O cliente que o app usa (montado em supabase.ts): login, a tabela e a função igdb.
+export interface Db {
+  auth: GoTrueClient; // o AuthClient do pacote (GoTrueClient é o nome do tipo dele)
+  from: PostgrestClient<Database>['from'];
+  functions: FunctionsClient;
+}
