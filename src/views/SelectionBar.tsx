@@ -41,7 +41,7 @@ export function SelectionBar({ selected, allVisible, games, onToggleAll, onDone,
       role="region"
       aria-label="Jogos selecionados"
       data-selecao
-      className="fixed inset-x-0 bottom-[calc(56px+env(safe-area-inset-bottom))] z-30 bg-rail px-4 py-3 text-white shadow-[0_-8px_24px_rgba(17,21,28,.25)] md:right-10 md:bottom-5 md:left-[calc(76px+2.5rem)] md:rounded-2xl md:px-5"
+      className="fixed inset-x-0 bottom-[calc(56px+env(safe-area-inset-bottom))] z-30 bg-rail px-4 py-3 text-white shadow-[0_-8px_24px_rgba(17,21,28,.25)] dark:ring-1 dark:ring-field md:right-10 md:bottom-5 md:left-[calc(76px+2.5rem)] md:rounded-2xl md:px-5"
     >
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <p aria-live="polite" className="text-sm font-semibold" data-testid="contagem-selecao">

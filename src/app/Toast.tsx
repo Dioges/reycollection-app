@@ -24,7 +24,7 @@ export function Toast() {
       className="pointer-events-none fixed inset-x-0 bottom-20 z-50 flex justify-center px-4 md:bottom-6"
     >
       {visible && (
-        <p className="pointer-events-auto flex items-center gap-4 rounded-lg bg-rail py-2 pr-2 pl-4 text-sm text-white shadow-lg">
+        <p className="pointer-events-auto flex items-center gap-4 rounded-lg bg-rail py-2 pr-2 pl-4 text-sm text-white shadow-lg dark:ring-1 dark:ring-field">
           <span className="py-1">{visible.text}</span>
           {visible.action && (
             <button
