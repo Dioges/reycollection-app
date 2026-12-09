@@ -98,7 +98,11 @@ test('"Jogando agora" destaca um jogo e o marca como finalizado', async ({ page 
   await expect(hero).toContainText('Zelda'); // o que mexeu por último
   await expect(hero.getByTestId('na-fila')).toHaveText(/^1 quero jogar\s*1 pausado$/);
 
-  await hero.getByRole('button', { name: 'Marcar como finalizado' }).click();
+  // Dois jogos viram carrossel: o botão é o do primeiro cartão.
+  await hero
+    .getByRole('listitem', { name: /^1 de 2/ })
+    .getByRole('button', { name: 'Marcar como finalizado' })
+    .click();
   await expect(page.getByTestId('aviso')).toHaveText('Zelda foi para os finalizados.');
   await expect(hero).toContainText('Mario Kart World');
   const saved = await remoteGame(page, 'z');

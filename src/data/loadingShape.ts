@@ -7,7 +7,7 @@ import { readOfflineCopy } from './storage';
 
 export interface LoadingShape {
   owned: boolean; // tinha jogos na coleção
-  playing: boolean; // tinha jogo com status "Jogando"
+  playing: number; // quantos jogos tinham status "Jogando" (dois ou mais viram carrossel, que é mais alto)
   wishes: boolean; // tinha jogos na lista de desejos
 }
 
@@ -19,7 +19,7 @@ export function loadingShape(): LoadingShape {
   const games = (copy?.games ?? []) as Partial<Game>[];
   shape = {
     owned: games.some((g) => !g.wishlist),
-    playing: games.some((g) => !g.wishlist && g.status === 'Jogando'),
+    playing: games.filter((g) => !g.wishlist && g.status === 'Jogando').length,
     wishes: games.some((g) => g.wishlist),
   };
   return shape;

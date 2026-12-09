@@ -22,7 +22,7 @@ import {
   visibleGames,
 } from '@/lib/collection';
 import type { Status } from '@/lib/types';
-import { JogandoAgora } from './JogandoAgora';
+import { JogandoAgora, PlayingSkeleton } from './JogandoAgora';
 import { useShowMore } from './useShowMore';
 
 export type Layout = 'grade' | 'lista';
@@ -160,7 +160,7 @@ export function Colecao({ filters, onFiltersChange, layout, onLayoutChange, focu
 
       {/* Enquanto carrega, um bloco no lugar do "Jogando agora", para os filtros não descerem quando ele chegar. */}
       {loading ? (
-        expected.playing && <Skeleton className="mb-6 h-[149px] rounded-2xl md:h-[218px]" />
+        expected.playing > 0 && <PlayingSkeleton count={expected.playing} />
       ) : (
         <JogandoAgora summary={summary} />
       )}

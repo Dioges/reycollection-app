@@ -145,3 +145,32 @@ test('a grade da Coleção mostra 3 jogos por linha no celular', async ({ page }
   expect(Math.abs(a.y - c.y)).toBeLessThan(2);
   expect(d.y).toBeGreaterThan(a.y + a.height); // o quarto já está na linha de baixo
 });
+
+test('"Jogando agora" com vários jogos: arrastar troca o jogo e nada vaza para o lado', async ({ page }) => {
+  await openApp(page, 'colecao', {
+    games: [
+      game('z', 'Zelda', 'Nintendo Switch', { status: 'Jogando', updatedAt: 3 }),
+      game('m', 'Mario Kart World', 'Nintendo Switch 2', { status: 'Jogando', updatedAt: 2 }),
+      game('h', 'Hades', 'PC', { status: 'Jogando', updatedAt: 1 }),
+    ],
+  });
+  const hero = page.getByRole('region', { name: 'Jogando agora' });
+  const position = hero.getByTestId('jogando-posicao');
+  await expect(position).toHaveText('1 de 3');
+
+  // O arrastar com o dedo é a rolagem nativa da faixa: rolar a faixa faz o mesmo caminho.
+  await hero.getByRole('list').evaluate((track) => track.scrollBy({ left: track.clientWidth }));
+  await expect(position).toHaveText('2 de 3');
+
+  // As setas também servem no celular, com alvo de toque de 44 px.
+  const next = hero.getByRole('button', { name: 'Próximo jogo' });
+  const box = await next.boundingBox();
+  expect(box?.width).toBeGreaterThanOrEqual(44);
+  expect(box?.height).toBeGreaterThanOrEqual(44);
+  await next.tap();
+  await expect(position).toHaveText('3 de 3');
+
+  // A página não ganha rolagem para o lado por causa da faixa.
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
+});

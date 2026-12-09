@@ -14,7 +14,7 @@ import { overview, wishes } from '@/lib/collection';
 import { greeting } from '@/lib/greeting';
 import { money, plural } from '@/lib/format';
 import { BuyButton } from './BuyButton';
-import { JogandoAgora } from './JogandoAgora';
+import { JogandoAgora, PlayingSkeleton } from './JogandoAgora';
 
 const MAX_PLATFORMS = 6;
 const LINK = 'shrink-0 py-2.5 text-[13px] text-muted hover:text-ink md:py-0';
@@ -106,11 +106,7 @@ export function Inicio() {
       </PageHeader>
 
       {/* Enquanto carrega, um bloco no lugar do herói, para o resto não descer quando ele chegar. */}
-      {loading ? (
-        expected.playing && <Skeleton className="mb-6 h-[149px] rounded-2xl md:h-[218px]" />
-      ) : (
-        <JogandoAgora summary={o} />
-      )}
+      {loading ? expected.playing > 0 && <PlayingSkeleton count={expected.playing} /> : <JogandoAgora summary={o} />}
 
       <div className="mb-7 grid grid-cols-2 gap-2.5 md:grid-cols-3 md:gap-4">
         <Stat id="total" label="Total de jogos" value={o.total} dark>
