@@ -1,6 +1,7 @@
 // Navegação do computador (a partir de 768 px): barra fina de ícones à esquerda, sempre escura.
 // No celular ela some (hidden) e as abas de baixo assumem; display:none também a tira da leitura de tela.
 import { AccountButton } from '@/account/AccountButton';
+import { BrandMark } from '@/components/BrandMark';
 import { Icon } from '@/components/Icon';
 import { VIEW_INFO, VIEWS, type View } from './routes';
 import { ThemeToggle } from './ThemeToggle';
@@ -15,12 +16,7 @@ export function NavRail({ view }: { view: View }) {
       aria-label="Principal"
       className="fixed inset-y-0 left-0 z-20 hidden w-[76px] flex-col items-center bg-rail py-5 md:flex"
     >
-      <span
-        aria-hidden="true"
-        className="mb-8 grid size-10 place-items-center rounded-xl bg-accent font-display text-xl font-extrabold text-rail"
-      >
-        R
-      </span>
+      <BrandMark className="mb-8 size-10" />
       <ul className="flex flex-col gap-2">
         {VIEWS.map((v) => (
           <li key={v}>

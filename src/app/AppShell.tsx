@@ -2,10 +2,12 @@
 // linha de estado do salvamento e o aviso rápido.
 import { type ReactNode, Suspense, useEffect } from 'react';
 import { Icon } from '@/components/Icon';
+import { BRAND } from '@/lib/brand';
 import { useCollection } from '@/data/useCollection';
 import { useGameActions } from '@/forms/gameActions';
 import { BottomTabs } from './BottomTabs';
 import { idleLazy } from './idleLazy';
+import { MovedBanner } from './MovedBanner';
 import { NavRail } from './NavRail';
 import { closePanel, usePanel } from './panels';
 import { VIEW_INFO, type View } from './routes';
@@ -24,7 +26,7 @@ export function AppShell({ view, children }: { view: View; children: ReactNode }
   const addLabel = view === 'wishlist' ? 'Adicionar desejo' : 'Adicionar jogo';
 
   useEffect(() => {
-    document.title = `${VIEW_INFO[view].title} · Rey Collection`;
+    document.title = `${VIEW_INFO[view].title} · ${BRAND.name}`;
     scrollTo(0, 0); // trocar de tela começa do topo, como trocar de página
   }, [view]);
 
@@ -41,6 +43,7 @@ export function AppShell({ view, children }: { view: View; children: ReactNode }
       >
         Pular para o conteúdo
       </a>
+      <MovedBanner />
       <NavRail view={view} />
       <main
         id="conteudo"

@@ -8,7 +8,7 @@ const GAMEEYE_CSV = fileURLToPath(new URL('./fixtures/gameeye.csv', import.meta.
 const jsonFile = (games: unknown[]) => ({
   name: 'backup.json',
   mimeType: 'application/json',
-  buffer: Buffer.from(JSON.stringify({ app: 'Rey Collection', version: 1, games })),
+  buffer: Buffer.from(JSON.stringify({ app: 'Collection Era', version: 1, games })),
 });
 const summary = async (page: Page) => (await remoteGames(page)).map((g) => `${g.id}:${g.title}`);
 const notice = (page: Page) => page.getByTestId('aviso');
@@ -75,7 +75,7 @@ test('arquivo inválido avisa na própria janela', async ({ page }) => {
   await openApp(page);
   await chooseFile(page, { name: 'nada.json', mimeType: 'application/json', buffer: Buffer.from('{"jogos": 1}') });
   await expect(dialog(page).getByRole('status')).toHaveText(
-    'Arquivo inválido. Use um backup JSON da Rey Collection ou o CSV exportado pelo GameEye.',
+    'Arquivo inválido. Use um backup JSON da Collection Era ou o CSV exportado pelo GameEye.',
   );
 });
 
@@ -136,7 +136,7 @@ test('exportar baixa o backup com toda a coleção', async ({ page }) => {
     .getByRole('button', { name: /Exportar coleção/ })
     .click();
   const file = await download;
-  expect(file.suggestedFilename()).toMatch(/^rey-collection-\d{4}-\d{2}-\d{2}\.json$/);
+  expect(file.suggestedFilename()).toMatch(/^collection-era-\d{4}-\d{2}-\d{2}\.json$/);
   const parts: Buffer[] = [];
   for await (const part of await file.createReadStream()) parts.push(part as Buffer);
   const backup = JSON.parse(Buffer.concat(parts).toString('utf8')) as { games: { id: string }[] };

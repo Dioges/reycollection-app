@@ -4,7 +4,7 @@ import { expect, mainNav, openApp, test } from './helpers.ts';
 test('abre cada tela pela barra de ícones e marca a atual', async ({ page }) => {
   await openApp(page);
   await expect(page.getByRole('heading', { level: 1, name: /, Pessoa$/ })).toBeVisible();
-  await expect(page).toHaveTitle('Visão geral · Rey Collection');
+  await expect(page).toHaveTitle('Visão geral · Collection Era');
 
   for (const [link, title, hash] of [
     ['Coleção', 'Minha coleção', '#colecao'],

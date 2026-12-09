@@ -87,7 +87,7 @@ test('o manifesto deixa instalar, com os ícones do app antigo', async ({ page }
   const href = await page.locator('link[rel="manifest"]').getAttribute('href');
   expect(href).toBeTruthy();
   const manifest = await (await page.request.get(href!)).json();
-  expect(manifest).toMatchObject({ name: 'Rey Collection', display: 'standalone', start_url: '/', lang: 'pt-BR' });
+  expect(manifest).toMatchObject({ name: 'Collection Era', display: 'standalone', start_url: '/', lang: 'pt-BR' });
   const purposes = manifest.icons.map((icon: { purpose?: string }) => icon.purpose ?? 'any');
   expect(purposes).toEqual(expect.arrayContaining(['any', 'maskable', 'monochrome']));
   for (const icon of manifest.icons) expect((await page.request.get(icon.src)).ok(), icon.src).toBe(true);

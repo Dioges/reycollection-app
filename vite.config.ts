@@ -5,6 +5,7 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
+import { BRAND } from './src/lib/brand.ts';
 
 // PWA: o app pode ser instalado (manifesto) e abre sem internet (service worker em /sw.js, gerado no build).
 // O service worker guarda todos os arquivos do build; sem rede, a coleção vem da cópia salva no navegador
@@ -16,16 +17,16 @@ const pwa = VitePWA({
   injectRegister: false, // o registro é feito em src/app/serviceWorker.ts
   // Mesmo nome, cores e ícones do app antigo: quem já instalou continua vendo o mesmo app.
   manifest: {
-    name: 'Rey Collection',
-    short_name: 'Rey Collection',
-    description: 'Organize, acompanhe e aproveite sua coleção de jogos.',
+    name: BRAND.name,
+    short_name: BRAND.name,
+    description: BRAND.description,
     lang: 'pt-BR',
     id: '/',
     start_url: '/',
     scope: '/',
     display: 'standalone',
-    background_color: '#f7f7f5',
-    theme_color: '#11151c',
+    background_color: BRAND.backgroundColor,
+    theme_color: BRAND.themeColor,
     icons: [
       { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
       { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' },

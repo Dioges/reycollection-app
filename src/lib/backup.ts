@@ -1,5 +1,6 @@
-// Backup da coleção em JSON e importação de um arquivo: backup da Rey Collection ou CSV exportado pelo GameEye.
+// Backup da coleção em JSON e importação de um arquivo: backup da Collection Era ou CSV exportado pelo GameEye.
 // Só lógica (sem tela e sem banco), para dar para testar cada caso.
+import { BRAND } from './brand';
 import { plural } from './format';
 import { gameEyeToGames, isGameEyeCsv } from './gameye';
 import { enforceRatingRule, mergeImport, normalizeGames, skipRegistered } from './model';
@@ -7,10 +8,10 @@ import type { Game } from './types';
 
 // O arquivo de backup: o formato que a importação lê de volta.
 export function backupJson(games: Game[], now: Date = new Date()): string {
-  return JSON.stringify({ app: 'Rey Collection', version: 1, exportedAt: now.toISOString(), games }, null, 2);
+  return JSON.stringify({ app: BRAND.name, version: 1, exportedAt: now.toISOString(), games }, null, 2);
 }
 
-export const backupFileName = (today: string) => `rey-collection-${today}.json`;
+export const backupFileName = (today: string) => `collection-era-${today}.json`;
 
 // O que um arquivo trouxe: os jogos válidos, de onde vieram ('GameEye' ou '' para backup) e o que foi ignorado.
 export interface ImportFile {
@@ -42,7 +43,7 @@ export function readImportFile(text: string): ImportFile | { error: string } {
     if (!Array.isArray(list)) throw new Error('sem lista de jogos');
     items = list;
   } catch {
-    return { error: 'Arquivo inválido. Use um backup JSON da Rey Collection ou o CSV exportado pelo GameEye.' };
+    return { error: 'Arquivo inválido. Use um backup JSON da Collection Era ou o CSV exportado pelo GameEye.' };
   }
   const games = normalizeGames(items);
   const skipped = items.length - games.length;

@@ -1,4 +1,4 @@
-# Rey Collection (app novo)
+# Collection Era (antes Rey Collection)
 
 Nova versão do [Rey Collection](https://github.com/dioges/reycollection), reescrita em React. O plano da migração está
 no documento "Plano de migração – Rey Collection para Node.js + React". Fases 1 a 3 prontas: a base do projeto, as regras de

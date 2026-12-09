@@ -20,12 +20,12 @@ describe('backupJson e readImportFile', () => {
     const games = [game('a', 'Hades'), game('b', 'Celeste', { wishlist: true })];
     const text = backupJson(games, new Date('2026-12-08T12:00:00Z'));
     expect(JSON.parse(text)).toMatchObject({
-      app: 'Rey Collection',
+      app: 'Collection Era',
       version: 1,
       exportedAt: '2026-12-08T12:00:00.000Z',
     });
     expect(readImportFile(text)).toEqual({ games, source: '', ignored: [] });
-    expect(backupFileName('2026-12-08')).toBe('rey-collection-2026-12-08.json');
+    expect(backupFileName('2026-12-08')).toBe('collection-era-2026-12-08.json');
   });
 
   it('aceita uma lista pura e conta os itens inválidos', () => {

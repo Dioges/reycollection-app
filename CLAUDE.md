@@ -1,4 +1,4 @@
-# Rey Collection (reycollection-app)
+# Collection Era (reycollection-app, antes Rey Collection)
 
 SPA Vite 8 + React 19 + TypeScript 7 + Tailwind 4, com Supabase (auth, postgrest e a Edge Function `igdb` em `supabase/functions/igdb`, que é Deno). Veio da migração do app antigo (repositório `Dioges/ReyCollection`, arquivado no GitHub), concluída em 09/12/2026; produção em `rey-collection.vercel.app` (projeto `rey-collection` da Vercel, publica a cada push na `main`).
 
@@ -11,6 +11,7 @@ SPA Vite 8 + React 19 + TypeScript 7 + Tailwind 4, com Supabase (auth, postgrest
 
 ## Convenções
 
+- Marca (nome, slogan, endereços, cores) em `src/lib/brand.ts`; o `index.html` repete o nome (o `brand.test.ts` confere). Chaves do navegador (`rey-collection-*`), repositório, projeto Vercel e Supabase mantêm o nome antigo de propósito. Quem abre `rey-collection.vercel.app` vê o `MovedBanner` com o link para `collectionera.vercel.app`.
 - Prettier: ponto e vírgula, aspas simples, largura 120. `supabase/` fica fora do Prettier.
 - Testes e2e usam seletores por role ou `data-testid`.
 - Arquivos que só diferem na caixa (`AccountDialog.tsx` vs `accountDialog.ts`) colidem no Windows: evite.
