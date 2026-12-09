@@ -111,6 +111,20 @@ export function Colecao({ filters, onFiltersChange, layout, onLayoutChange, focu
       return next;
     });
   const summary = overview(games);
+  const sortSelect = (className: string) => (
+    <select
+      aria-label="Ordenar"
+      value={f.sort}
+      onChange={(e) => set({ sort: e.target.value as SortKey })}
+      className={`${CONTROL} ${className}`}
+    >
+      {Object.entries(SORT_LABELS).map(([value, label]) => (
+        <option key={value} value={value}>
+          {label}
+        </option>
+      ))}
+    </select>
+  );
   const panelFilters = [f.platform, f.genre, f.media].filter(Boolean).length;
   const filtered = panelFilters > 0 || f.status !== '' || f.query.trim() !== '';
   const loading = status === 'connecting';
@@ -193,18 +207,7 @@ export function Colecao({ filters, onFiltersChange, layout, onLayoutChange, focu
           >
             <Icon name="selecionar" className="size-[18px]" />
           </button>
-          <select
-            aria-label="Ordenar"
-            value={f.sort}
-            onChange={(e) => set({ sort: e.target.value as SortKey })}
-            className={CONTROL}
-          >
-            {Object.entries(SORT_LABELS).map(([value, label]) => (
-              <option key={value} value={value}>
-                {label}
-              </option>
-            ))}
-          </select>
+          {sortSelect('hidden md:block')}
           {(['grade', 'lista'] as const).map((value) => (
             <button
               key={value}
@@ -252,6 +255,8 @@ export function Colecao({ filters, onFiltersChange, layout, onLayoutChange, focu
             <option value="fisico">Só físicos</option>
             <option value="digital">Só digitais</option>
           </select>
+          {/* No celular a ordem fica aqui dentro, para a linha de baixo caber Filtros e os três botões. */}
+          {sortSelect('md:hidden')}
         </div>
       </div>
 

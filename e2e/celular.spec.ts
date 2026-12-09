@@ -122,3 +122,17 @@ test('nenhuma tela rola para o lado, mesmo com plataforma de nome longo', async 
     expect(scroll, `largura da página em #${view}`).toBe(width);
   }
 });
+
+test('na Coleção, Filtros e os botões de visão dividem a linha e a ordem fica dentro dos filtros', async ({ page }) => {
+  await openApp(page, 'colecao');
+  const filtros = page.getByRole('button', { name: /^Filtros/ });
+  const grade = page.getByRole('button', { name: 'Ver em grade' });
+  const [a, b] = [(await filtros.boundingBox())!, (await grade.boundingBox())!];
+  expect(Math.abs(a.y - b.y), 'mesma linha').toBeLessThan(8);
+
+  const ordem = page.getByRole('combobox', { name: 'Ordenar' });
+  await expect(ordem).toBeHidden();
+  await filtros.tap();
+  await ordem.selectOption('title');
+  await expect(ordem).toHaveValue('title');
+});
