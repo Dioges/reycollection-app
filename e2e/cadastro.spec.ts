@@ -266,6 +266,7 @@ test('Nota aceita só 0 a 10 e Preço pago vira reais', async ({ page }) => {
   const form = dialog(page);
   await form.getByLabel('Título').fill('Celeste');
   await form.getByLabel('Plataforma').selectOption('PC');
+  await form.getByRole('radio', { name: 'Finalizado' }).check({ force: true }); // só finalizado recebe nota
 
   const rating = form.getByLabel('Nota (0 a 10)');
   await rating.pressSequentially('12'); // o 2 faria 12: fica só o 1
@@ -289,4 +290,68 @@ test('Nota aceita só 0 a 10 e Preço pago vira reais', async ({ page }) => {
   await form.getByRole('button', { name: 'Adicionar à coleção' }).click();
   await expect(dialog(page)).toHaveCount(0);
   expect((await remoteGames(page)).find((g) => g.title === 'Celeste')).toMatchObject({ rating: 8.5, price: 19.9 });
+});
+
+test('Nota só para jogo finalizado: travada com a dica e liberada ao escolher Finalizado', async ({ page }) => {
+  await openManualForm(page);
+  const form = dialog(page);
+  await form.getByLabel('Título').fill('Celeste');
+  await form.getByLabel('Plataforma').selectOption('PC');
+  const rating = form.getByLabel('Nota (0 a 10)');
+  await expect(rating).toBeDisabled(); // o cadastro começa em "Quero jogar"
+  await expect(rating).toHaveAccessibleDescription('Só jogos finalizados recebem nota.');
+
+  await form.getByRole('radio', { name: 'Finalizado' }).check({ force: true });
+  await expect(rating).toBeEnabled();
+  await expect(form.getByText('Só jogos finalizados recebem nota.')).toHaveCount(0);
+  await rating.fill('9');
+  await form.getByRole('radio', { name: 'Jogando' }).check({ force: true });
+  await expect(rating).toBeDisabled();
+  await expect(rating).toHaveValue(''); // jogo novo: não tem nota guardada
+  await form.getByRole('radio', { name: 'Finalizado' }).check({ force: true });
+  await expect(rating).toHaveValue('9'); // o que foi digitado volta
+
+  await form.getByRole('button', { name: 'Adicionar à coleção' }).click();
+  await expect(dialog(page)).toHaveCount(0);
+  expect((await remoteGames(page)).find((g) => g.title === 'Celeste')).toMatchObject({
+    status: 'Finalizado',
+    rating: 9,
+  });
+});
+
+test('nota antiga de jogo não finalizado fica guardada, travada, e volta a ser editável ao finalizar', async ({
+  page,
+}) => {
+  // Hades está pausado com nota 8,5 (de antes da regra): a nota continua aparecendo no cartão.
+  await expect(page.getByTestId('cartao-jogo').filter({ hasText: 'Hades' })).toContainText('★ 8,5');
+  await openCard(page, 'Hades');
+  const form = dialog(page);
+  const rating = form.getByLabel('Nota (0 a 10)');
+  await expect(rating).toBeDisabled();
+  await expect(rating).toHaveValue('8,5');
+
+  // Outros campos continuam editáveis, e a nota é guardada.
+  await form.getByLabel('Notas').fill('recomeçar');
+  await form.getByRole('button', { name: 'Salvar alterações' }).click();
+  await expect(dialog(page)).toHaveCount(0);
+  expect(await remoteGame(page, 'dddd')).toMatchObject({ status: 'Pausado', rating: 8.5, notes: 'recomeçar' });
+
+  // Finalizar e mudar a nota na mesma edição.
+  await openCard(page, 'Hades');
+  await dialog(page).getByRole('radio', { name: 'Finalizado' }).check({ force: true });
+  await expect(rating).toBeEnabled();
+  await expect(rating).toHaveValue('8,5');
+  await rating.fill('10');
+  await dialog(page).getByRole('button', { name: 'Salvar alterações' }).click();
+  await expect(dialog(page)).toHaveCount(0);
+  expect(await remoteGame(page, 'dddd')).toMatchObject({ status: 'Finalizado', rating: 10 });
+
+  // Sair de Finalizado tentando mudar a nota: a nota fica a de antes.
+  await openCard(page, 'Hades');
+  await rating.fill('3');
+  await dialog(page).getByRole('radio', { name: 'Pausado' }).check({ force: true });
+  await expect(rating).toHaveValue('10');
+  await dialog(page).getByRole('button', { name: 'Salvar alterações' }).click();
+  await expect(dialog(page)).toHaveCount(0);
+  expect(await remoteGame(page, 'dddd')).toMatchObject({ status: 'Pausado', rating: 10 });
 });

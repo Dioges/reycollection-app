@@ -206,6 +206,44 @@ describe('gravação', () => {
   });
 });
 
+describe('nota só em jogo finalizado', () => {
+  it('jogos de outra sessão com nota e outro status entram sem a nota; a nota guardada no banco fica', async () => {
+    const sessionStore = memoryStorage({
+      [STORAGE_KEYS.pendingAuth]: JSON.stringify([
+        game('anon', 'Anônimo', { status: 'Jogando', rating: 7 }),
+        game('conta', 'Mudou a nota', { status: 'Pausado', rating: 2, updatedAt: 9 }),
+      ]),
+    });
+    const { store, fake } = setup({
+      sessionStore,
+      rowGames: [game('conta', 'Da conta', { status: 'Pausado', rating: 8 })],
+    });
+    await store.start();
+    const saved = fake.state.rows.get('user-1')?.games as Game[];
+    expect(saved.map((g) => [g.id, g.rating]).sort()).toEqual([
+      ['anon', ''],
+      ['conta', 8],
+    ]);
+    expect(store.getSnapshot().games.find((g) => g.id === 'conta')?.rating).toBe(8);
+  });
+
+  it('commit fora da regra grava a nota de antes; finalizado grava a nota nova', async () => {
+    const { store, fake } = setup({ rowGames: [game('a', 'A', { status: 'Pausado', rating: 8 })] });
+    await store.start();
+    const saved = () => (fake.state.rows.get('user-1')!.games as Game[])[0];
+    await store.commit((list) => list.map((g) => ({ ...g, rating: 3 })), { changed: ['a'] });
+    expect(saved().rating).toBe(8);
+    await store.commit((list) => list.map((g) => ({ ...g, status: 'Finalizado' as const, rating: 3 })), {
+      changed: ['a'],
+    });
+    expect(saved()).toMatchObject({ status: 'Finalizado', rating: 3 });
+  });
+
+  it('databaseError traduz a recusa do banco', () => {
+    expect(databaseError({ code: 'RC001' })).toBe('Só jogos finalizados podem receber ou mudar a nota.');
+  });
+});
+
 describe('outros dispositivos e outras abas', () => {
   it('refreshFromRemote traz alterações de outro dispositivo, no máximo a cada 5 segundos', async () => {
     const { store, fake } = setup({ rowGames: [game('a')] });

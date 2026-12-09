@@ -146,6 +146,7 @@ describe('buildGame', () => {
     ...initialValues(null, 'add', TODAY),
     title: '  Astro Bot ',
     platform: 'PlayStation 5',
+    status: 'Finalizado' as const,
     rating: '9',
     price: '199.9',
   };
@@ -267,5 +268,45 @@ describe('máscara do preço em reais', () => {
     expect(priceDisplay('1234.5').replace(/\s/g, ' ')).toBe('R$ 1.234,50');
     expect(priceDisplay('')).toBe('');
     expect(priceDisplay('0')).toBe('');
+  });
+});
+
+describe('buildGame: nota só em jogo finalizado', () => {
+  const values = (old: Game | null, extra: Partial<ReturnType<typeof initialValues>>) => ({
+    ...initialValues(old, old ? 'edit' : 'add', TODAY),
+    title: 'Hades',
+    platform: 'PC',
+    ...extra,
+  });
+
+  it('cadastro: finalizado com ou sem nota; não finalizado entra sem nota', () => {
+    expect(buildGame(values(null, { status: 'Finalizado', rating: '8.5' }), NO_COVER, null, 1).rating).toBe(8.5);
+    expect(buildGame(values(null, { status: 'Finalizado', rating: '' }), NO_COVER, null, 1).rating).toBe('');
+    expect(buildGame(values(null, { status: 'Jogando', rating: '' }), NO_COVER, null, 1).rating).toBe('');
+    expect(buildGame(values(null, { status: 'Jogando', rating: '8' }), NO_COVER, null, 1).rating).toBe('');
+  });
+
+  it('edição: finalizado dá e muda a nota; mudar para Finalizado e dar a nota juntos vale', () => {
+    const done = game({ status: 'Finalizado', rating: 6 });
+    expect(buildGame(values(done, { rating: '9' }), NO_COVER, done, 2).rating).toBe(9);
+    const paused = game({ status: 'Pausado', rating: '' });
+    expect(buildGame(values(paused, { status: 'Finalizado', rating: '7' }), NO_COVER, paused, 2).rating).toBe(7);
+  });
+
+  it('não finalizado: não ganha nem muda a nota, e a nota antiga é guardada ao mudar outros campos', () => {
+    const paused = game({ status: 'Pausado', rating: 8 });
+    expect(buildGame(values(paused, { rating: '3' }), NO_COVER, paused, 2).rating).toBe(8);
+    expect(buildGame(values(paused, { title: 'Hades II' }), NO_COVER, paused, 2)).toMatchObject({
+      title: 'Hades II',
+      rating: 8,
+    });
+    const playing = game({ status: 'Jogando', rating: '' });
+    expect(buildGame(values(playing, { rating: '5' }), NO_COVER, playing, 2).rating).toBe('');
+  });
+
+  it('sair de Finalizado e mudar a nota juntos: a nota fica a de antes', () => {
+    const done = game({ status: 'Finalizado', rating: 9 });
+    const g = buildGame(values(done, { status: 'Pausado', rating: '2' }), NO_COVER, done, 2);
+    expect(g).toMatchObject({ status: 'Pausado', rating: 9 });
   });
 });

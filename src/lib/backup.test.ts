@@ -99,3 +99,36 @@ describe('planImport', () => {
     expect(planImport(first.games!, gameEye, 'merge').games).toBeNull();
   });
 });
+
+describe('planImport: nota só em jogo finalizado', () => {
+  const current = [game('p', 'Pausado com nota', { status: 'Pausado', rating: 8 })];
+  const backup: ImportFile = {
+    games: [
+      game('p', 'Pausado com nota', { status: 'Pausado', rating: 3, updatedAt: 5 }), // tenta mudar: fica 8
+      game('j', 'Jogando com nota', { status: 'Jogando', rating: 7 }), // novo não finalizado: sem nota
+      game('f', 'Finalizado com nota', { status: 'Finalizado', rating: 9 }), // finalizado: com nota
+    ],
+    source: '',
+    ignored: [],
+  };
+
+  it('mesclar: notas de jogos não finalizados ficam de fora e o aviso conta quantas', () => {
+    const plan = planImport(current, backup, 'merge');
+    expect(plan.games?.map((g) => [g.id, g.rating])).toEqual([
+      ['j', ''],
+      ['f', 9],
+      ['p', 8],
+    ]);
+    expect(plan.message).toBe('2 jogos novos e 1 atualizado. 2 notas de jogos não finalizados ficaram de fora.');
+  });
+
+  it('substituir: o mesmo, comparando com a coleção atual', () => {
+    const plan = planImport(current, backup, 'replace');
+    expect(plan.games?.map((g) => [g.id, g.rating])).toEqual([
+      ['p', 8],
+      ['j', ''],
+      ['f', 9],
+    ]);
+    expect(plan.message).toBe('3 jogos importados. 2 notas de jogos não finalizados ficaram de fora.');
+  });
+});

@@ -10,17 +10,26 @@ interface Props {
   inputRef?: Ref<HTMLInputElement>;
 }
 
-export function RatingInput({ value, onChange, inputRef }: Props) {
+// disabled e describedBy: a nota fica travada (com a dica ligada ao campo) quando o jogo não está finalizado.
+export function RatingInput({
+  value,
+  onChange,
+  inputRef,
+  disabled = false,
+  describedBy,
+}: Props & { disabled?: boolean; describedBy?: string }) {
   return (
     <input
       ref={inputRef}
       type="text"
       inputMode="decimal"
       autoComplete="off"
-      placeholder="0 a 10"
+      placeholder={disabled ? '' : '0 a 10'}
+      disabled={disabled}
+      aria-describedby={describedBy}
       value={ratingDisplay(value)}
       onChange={(e) => onChange(ratingFromInput(e.target.value, value))}
-      className={INPUT}
+      className={`${INPUT} disabled:cursor-not-allowed disabled:border-line disabled:bg-page disabled:text-muted`}
     />
   );
 }

@@ -210,6 +210,27 @@ export function findDuplicate<T extends Comparable>(games: T[], candidate: Compa
   );
 }
 
+// Só jogo finalizado recebe nota ou tem a nota mudada. Num jogo com outro status a nota antiga é guardada (e
+// continua aparecendo), mas fica travada até ele voltar a ser finalizado. O banco confere a mesma regra
+// (collections_check_ratings, em supabase/schema.sql), então o app aplica antes de gravar para não ser recusado.
+export const canRate = (status: Status) => status === 'Finalizado';
+
+// Aplica a regra a uma lista que vai ser gravada. previous: a lista como está no banco. Um jogo não finalizado fica
+// com a nota que tinha em previous (sem nota, se é novo). Devolve a lista (a mesma, se nada mudou) e os ids dos
+// jogos cuja nota foi desfeita.
+export function enforceRatingRule(next: Game[], previous: Game[]): { games: Game[]; reverted: string[] } {
+  const before = new Map(previous.map((g) => [g.id, g.rating]));
+  const reverted: string[] = [];
+  const games = next.map((g) => {
+    if (canRate(g.status)) return g;
+    const rating = before.get(g.id) ?? '';
+    if (g.rating === rating) return g;
+    reverted.push(g.id);
+    return { ...g, rating };
+  });
+  return { games: reverted.length ? games : next, reverted };
+}
+
 // Reaplica as alterações locais pendentes sobre a versão mais nova do banco (gravada por outro dispositivo).
 export function applyLocalChanges<T extends { id: string }>(
   remote: T[],

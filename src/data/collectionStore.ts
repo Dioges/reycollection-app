@@ -9,7 +9,14 @@
 // Regra importante: o snapshot nunca é alterado no lugar. Cada mudança cria um objeto novo (this.set), e a
 // lista de jogos também é sempre uma lista nova. O React compara referências (===) para saber se algo mudou.
 import type { AuthChangeEvent, Provider, Session, User } from '@supabase/auth-js';
-import { applyLocalChanges, captureGames, mergeByNewest, normalizeGames, revertOperation } from '@/lib/model';
+import {
+  applyLocalChanges,
+  captureGames,
+  enforceRatingRule,
+  mergeByNewest,
+  normalizeGames,
+  revertOperation,
+} from '@/lib/model';
 import type { Game } from '@/lib/types';
 import { STORAGE_KEYS } from './config';
 import type { CollectionRow, Db } from './database';
@@ -85,6 +92,7 @@ export interface StoreDeps {
 export function databaseError(error: unknown): string {
   const { code, message } = (error ?? {}) as { code?: string; message?: string };
   if (code === '23514') return 'A coleção passou do limite permitido (5.000 jogos).';
+  if (code === 'RC001') return 'Só jogos finalizados podem receber ou mudar a nota.'; // collections_check_ratings
   return message || 'Não foi possível conectar ao banco de dados.';
 }
 
@@ -121,6 +129,8 @@ export class CollectionStore {
   private saveQueue: Promise<unknown> = Promise.resolve();
   // Controle de sincronização: versão do banco lida por último e alterações locais ainda não confirmadas.
   private remoteVersion: string | null = null;
+  // A lista como está no banco (lida ou gravada por último): a referência da regra da nota (enforceRatingRule).
+  private remoteGames: Game[] = [];
   private replaceAll = false;
   private changedIds = new Set<string>();
   private deletedIds = new Set<string>();
@@ -230,6 +240,7 @@ export class CollectionStore {
     const row = await this.fetchRemote(this.user.id);
     this.remoteVersion = row?.updated_at ?? null;
     const accountGames = normalizeGames(row?.games);
+    this.remoteGames = accountGames;
     const pendingGames = readStoredArray(sessionStorage, STORAGE_KEYS.pendingAuth);
 
     if (pendingGames) {
@@ -345,7 +356,12 @@ export class CollectionStore {
       const changed = new Set(this.changedIds);
       const deleted = new Set(this.deletedIds);
       const forceReplace = this.replaceAll;
-      if (await this.writeRemote(userId, this.games)) {
+      // Nota só em jogo finalizado, como o banco exige: um jogo vindo de outra conta, de um backup ou do app
+      // antigo com nota e outro status entra sem ela (ou com a que o banco já tinha).
+      const { games, reverted } = enforceRatingRule(this.games, this.remoteGames);
+      if (reverted.length) this.set({ games });
+      if (await this.writeRemote(userId, games)) {
+        this.remoteGames = games;
         changed.forEach((id) => this.changedIds.delete(id));
         deleted.forEach((id) => this.deletedIds.delete(id));
         if (forceReplace) this.replaceAll = false;
@@ -354,9 +370,10 @@ export class CollectionStore {
       // Conflito: outro dispositivo gravou antes. Relê o banco e reaplica as alterações locais pendentes.
       const row = await this.fetchRemote(userId);
       this.remoteVersion = row?.updated_at ?? null;
+      this.remoteGames = normalizeGames(row?.games);
       if (!forceReplace) {
         this.set({
-          games: applyLocalChanges(normalizeGames(row?.games), this.games, this.changedIds, this.deletedIds),
+          games: applyLocalChanges(this.remoteGames, this.games, this.changedIds, this.deletedIds),
         });
         if (this.ready) this.notify('A coleção foi alterada em outro dispositivo; as mudanças foram combinadas.');
       }
@@ -444,7 +461,8 @@ export class CollectionStore {
         const row = await this.fetchRemote(userId);
         if (!row || row.updated_at === this.remoteVersion) return false;
         this.remoteVersion = row.updated_at;
-        const games = applyLocalChanges(normalizeGames(row.games), this.games, this.changedIds, this.deletedIds);
+        this.remoteGames = normalizeGames(row.games);
+        const games = applyLocalChanges(this.remoteGames, this.games, this.changedIds, this.deletedIds);
         saveOfflineCopy(this.deps.local, userId, games, this.deps.now());
         this.set({ games });
         this.notify('A coleção foi atualizada com alterações de outro dispositivo.');

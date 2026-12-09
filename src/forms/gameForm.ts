@@ -1,7 +1,7 @@
 // Regras do formulário de jogo, sem tela: valores iniciais de cada modo, preenchimento a partir de um resultado
 // da pesquisa, o jogo montado para gravar e o aviso de jogo repetido. Funções puras, testadas em gameForm.test.ts.
 import { joinWithinLimit } from '@/lib/format';
-import { coverFields, findDuplicate, palettes, sourceLabel } from '@/lib/model';
+import { canRate, coverFields, findDuplicate, palettes, sourceLabel } from '@/lib/model';
 import { formPlatformGroups, platformChoice } from '@/lib/platforms';
 import type { Game, SearchResult, SourceIds, Status } from '@/lib/types';
 
@@ -171,7 +171,8 @@ export function buildGame(
     platform: values.platform,
     genre: values.genre.trim(),
     status: values.status,
-    rating: values.rating.trim() === '' ? '' : Number(values.rating),
+    // Nota só em jogo finalizado: com outro status, fica a que já estava guardada (canRate, em model.ts).
+    rating: !canRate(values.status) ? (old?.rating ?? '') : values.rating.trim() === '' ? '' : Number(values.rating),
     price: Number(values.price) || 0,
     date: values.date,
     finishedAt: values.status === 'Finalizado' ? values.finishedAt : '',

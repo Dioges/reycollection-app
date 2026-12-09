@@ -2,7 +2,7 @@
 // Só lógica (sem tela e sem banco), para dar para testar cada caso.
 import { plural } from './format';
 import { gameEyeToGames, isGameEyeCsv } from './gameye';
-import { mergeImport, normalizeGames, skipRegistered } from './model';
+import { enforceRatingRule, mergeImport, normalizeGames, skipRegistered } from './model';
 import type { Game } from './types';
 
 // O arquivo de backup: o formato que a importação lê de volta.
@@ -80,22 +80,34 @@ export interface ImportPlan {
 // replace: a coleção fica igual ao arquivo.
 export function planImport(current: Game[], file: ImportFile, mode: ImportMode): ImportPlan {
   const from = file.source ? ` do ${file.source}` : '';
+  // Nota só em jogo finalizado (enforceRatingRule): um jogo do arquivo com nota e outro status entra sem ela, ou
+  // com a que já tinha na coleção. O arquivo continua com a nota.
+  const rated = enforceRatingRule(file.games, current);
+  // Quantas notas ficaram de fora entre os jogos que entram de fato (ids).
+  const dropped = (ids: string[]) => {
+    const count = rated.reverted.filter((id) => ids.includes(id)).length;
+    return count
+      ? [plural(count, 'nota de jogo não finalizado ficou de fora', 'notas de jogos não finalizados ficaram de fora')]
+      : [];
+  };
   if (mode === 'replace') {
-    const extra = file.ignored.length ? ` ${file.ignored.join('; ')}.` : '';
+    const notes = [...file.ignored, ...dropped(rated.games.map((g) => g.id))];
+    const extra = notes.length ? ` ${notes.join('; ')}.` : '';
     return {
-      games: file.games,
+      games: rated.games,
       changed: [],
       replace: true,
       message: `${plural(file.games.length, 'jogo importado', 'jogos importados')}${from}.${extra}`,
     };
   }
   const { games, skipped } = file.source
-    ? skipRegistered(current, file.games, isFromGameEye)
-    : { games: file.games, skipped: [] };
+    ? skipRegistered(current, rated.games, isFromGameEye)
+    : { games: rated.games, skipped: [] };
   const result = mergeImport(current, games);
   const notes = [
     ...(skipped.length ? [plural(skipped.length, 'jogo já cadastrado pulado', 'jogos já cadastrados pulados')] : []),
     ...file.ignored,
+    ...dropped([...result.added, ...result.updated]),
   ];
   const extra = notes.length ? ` ${notes.join('; ')}.` : '';
   if (!result.added.length && !result.updated.length) {

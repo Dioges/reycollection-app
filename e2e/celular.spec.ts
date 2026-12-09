@@ -173,3 +173,19 @@ test('"Jogando agora" com vários jogos: sem setas, arrastar troca o jogo e nada
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow).toBeLessThanOrEqual(0);
 });
+
+test('no formulário, a nota de jogo não finalizado aparece travada com a dica, sem vazar para o lado', async ({
+  page,
+}) => {
+  await openApp(page, 'colecao');
+  await page.getByRole('button', { name: 'Editar jogo: Hades' }).tap();
+  const form = page.getByRole('dialog');
+  const rating = form.getByLabel('Nota (0 a 10)');
+  await expect(rating).toBeDisabled();
+  await expect(rating).toHaveValue('8,5');
+  await expect(form.getByText('Só jogos finalizados recebem nota.')).toBeVisible();
+  await form.getByText('Finalizado', { exact: true }).tap();
+  await expect(rating).toBeEnabled();
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
+});

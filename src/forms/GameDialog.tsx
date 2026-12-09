@@ -3,6 +3,7 @@
 import { type FormEvent, useEffect, useId, useRef, useState } from 'react';
 import { useCollection, useCollectionStore } from '@/data/useCollection';
 import { todayLocal } from '@/lib/format';
+import { canRate } from '@/lib/model';
 import { type Game, STATUSES } from '@/lib/types';
 import {
   buildGame,
@@ -45,6 +46,10 @@ export function GameDialog({
   const titleId = useId();
   const [step, setStep] = useState<'busca' | 'campos'>(mode === 'add' ? 'busca' : 'campos');
   const [values, setValues] = useState<FormValues>(() => initialValues(game, mode, today, wishlist));
+  const ratingHintId = useId();
+  const rateable = canRate(values.status);
+  // A nota guardada do jogo, que aparece (travada) quando o status escolhido não é Finalizado.
+  const storedRating = game && game.rating !== '' ? String(game.rating) : '';
   const [cover, setCover] = useState<CoverState>(() => initialCover(game));
   const [gamePlatforms, setGamePlatforms] = useState<string[]>([]);
   const [confirmed, setConfirmed] = useState<{ key: string; text: string } | null>(null);
@@ -229,10 +234,23 @@ export function GameDialog({
                   />
                 </label>
               )}
-              <label className={LABEL}>
-                Nota (0 a 10)
-                <RatingInput value={values.rating} onChange={(rating) => set({ rating })} />
-              </label>
+              {/* Só jogo finalizado recebe nota. Com outro status, o campo mostra a nota guardada, travado. */}
+              <div className="flex flex-col gap-1.5">
+                <label className={LABEL}>
+                  Nota (0 a 10)
+                  <RatingInput
+                    value={rateable ? values.rating : storedRating}
+                    onChange={(rating) => set({ rating })}
+                    disabled={!rateable}
+                    describedBy={rateable ? undefined : ratingHintId}
+                  />
+                </label>
+                {!rateable && (
+                  <p id={ratingHintId} className="text-xs text-muted">
+                    Só jogos finalizados recebem nota.
+                  </p>
+                )}
+              </div>
               <label className={LABEL}>
                 Preço pago
                 <PriceInput value={values.price} onChange={(price) => set({ price })} />

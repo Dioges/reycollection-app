@@ -10,6 +10,7 @@ import {
   coverFields,
   coverSrc,
   coverUrl,
+  enforceRatingRule,
   findDuplicate,
   hasCover,
   isCoverUrl,
@@ -412,4 +413,38 @@ test('pickCover aceita a capa de outra fonte', () => {
     pickCover('Sonic the Hedgehog', [tgdb, { ...tgdb, id: 55, coverUrl: 'https://cdn.thegamesdb.net/b.jpg' }]),
     null,
   );
+});
+
+test('enforceRatingRule: nota só muda em jogo finalizado; a nota antiga de outro status é guardada', () => {
+  const g = (id: string, status: string, rating: number | '') =>
+    normalizeGame({ id, title: id, platform: 'PC', status, rating, addedAt: 1, updatedAt: 1 })!;
+  const previous = [g('fim', 'Finalizado', 7), g('pausado', 'Pausado', 8), g('jogando', 'Jogando', '')];
+
+  // Nada fora da regra: devolve a mesma lista.
+  const same = [g('fim', 'Finalizado', 9), g('pausado', 'Pausado', 8), g('jogando', 'Jogando', '')];
+  assert.equal(enforceRatingRule(same, previous).games, same);
+  assert.deepEqual(enforceRatingRule(same, previous).reverted, []);
+
+  // Finalizado: dá, muda e apaga a nota. Saiu de Finalizado: guarda a nota que tinha.
+  const next = [
+    g('fim', 'Pausado', 3), // saiu de Finalizado e tentou mudar a nota: volta a 7
+    g('pausado', 'Finalizado', 10), // voltou a Finalizado: pode mudar
+    g('jogando', 'Jogando', 5), // não finalizado: não ganha nota
+    g('novo', 'Quero jogar', 6), // novo não finalizado: entra sem nota
+    g('novo-fim', 'Finalizado', 6), // novo finalizado: com nota
+  ];
+  const result = enforceRatingRule(next, previous);
+  assert.deepEqual(
+    result.games.map((x) => [x.id, x.rating]),
+    [
+      ['fim', 7],
+      ['pausado', 10],
+      ['jogando', ''],
+      ['novo', ''],
+      ['novo-fim', 6],
+    ],
+  );
+  assert.deepEqual(result.reverted, ['fim', 'jogando', 'novo']);
+  // Apagar a nota de um jogo não finalizado também é mudar: a nota volta.
+  assert.deepEqual(enforceRatingRule([g('pausado', 'Pausado', '')], previous).games[0].rating, 8);
 });
