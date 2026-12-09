@@ -22,6 +22,21 @@ export function shortTitle(title: string): string {
   return (words.length > 2 ? words.slice(0, 3) : words).join(' ');
 }
 
+// Até duas iniciais do título, para a capa gerada ("The Legend of Zelda" → "LZ"). Artigos e preposições não contam.
+const MINOR_WORDS = new Set(['the', 'a', 'an', 'of', 'and', 'o', 'os', 'as', 'de', 'do', 'da', 'dos', 'das', 'e']);
+export function initials(title: string): string {
+  const words = title
+    .replace(/[^\p{L}\p{N} ]/gu, '')
+    .split(/\s+/)
+    .filter(Boolean);
+  const main = words.filter((word) => !MINOR_WORDS.has(word.toLowerCase()));
+  return (main.length ? main : words)
+    .slice(0, 2)
+    .map((word) => word[0])
+    .join('')
+    .toUpperCase();
+}
+
 // Junta nomes com ", " sem passar de max caracteres e sem cortar um nome pela metade.
 export function joinWithinLimit(names: readonly string[], max: number): string {
   let text = '';

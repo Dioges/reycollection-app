@@ -18,13 +18,16 @@ test('saudação e resumo contam só os jogos possuídos', async ({ page }) => {
     'aria-valuenow',
     '33',
   );
-  await expect(page.getByTestId('resumo-jogando')).toContainText('1Beta');
+  // Quem está jogando vira o herói da tela, no mesmo bloco da Coleção.
+  const hero = page.getByRole('region', { name: 'Jogando agora' });
+  await expect(hero).toContainText('Beta');
+  await expect(page.getByTestId('resumo-jogando')).toHaveCount(0);
   await expect(page.getByTestId('resumo-valor')).toContainText(/R\$\s?150,00/);
 });
 
 test('recentes, plataformas e desejos no radar', async ({ page }) => {
   await openApp(page, 'inicio', { games: GAMES });
-  // Só o título escrito embaixo da capa (a capa gerada também tem o título, mas é decorativa).
+  // Só o título escrito embaixo da capa (a capa gerada tem só as iniciais, e é decorativa).
   await expect(page.getByTestId('recente').getByRole('paragraph')).toHaveText(['Gamma', 'Beta', 'Alpha']);
   await expect(page.getByRole('list', { name: 'Jogos por plataforma' }).getByRole('listitem')).toHaveText([
     /PC.*2 jogos · 67%/,

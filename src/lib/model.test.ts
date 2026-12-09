@@ -1,7 +1,7 @@
 // Testes das regras de dados e de formatação. Rode com: npm test
 import assert from 'node:assert/strict';
 import { test } from 'vitest';
-import { joinWithinLimit, shortTitle, slug, todayLocal } from './format';
+import { initials, joinWithinLimit, shortTitle, slug, todayLocal } from './format';
 import { canonicalPlatform, formPlatformGroups, platformChoice, platformFamily, platformType } from './platforms';
 import { platformIcon } from './icons';
 import {
@@ -279,6 +279,15 @@ test('funções de formatação', () => {
   assert.equal(slug('Quero jogar'), 'Quero-jogar');
   assert.equal(shortTitle('The Legend of Zelda: Tears'), 'The Legend of');
   assert.equal(joinWithinLimit(['Ação', 'Aventura', 'RPG'], 14), 'Ação, Aventura');
+});
+
+test('initials: duas iniciais, sem artigos nem preposições', () => {
+  assert.equal(initials('The Legend of Zelda: Tears of the Kingdom'), 'LZ');
+  assert.equal(initials('Elden Ring'), 'ER');
+  assert.equal(initials('Hades'), 'H');
+  assert.equal(initials('Pokémon Red'), 'PR');
+  assert.equal(initials('A de O'), 'AD'); // só palavras menores: usa as próprias
+  assert.equal(initials(''), '');
 });
 
 test('normalizeGame guarda finishedAt só para jogos finalizados e com data válida', () => {

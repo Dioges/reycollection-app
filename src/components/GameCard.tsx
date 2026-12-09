@@ -92,7 +92,7 @@ export function GameCard({
       >
         <OpenButton game={game} onOpen={onOpen} selected={selected} className="rounded-2xl" />
         {selecting && <SelectMark selected={selected} className="shrink-0" />}
-        <GameCover game={game} small sizes="56px" className="w-14 shrink-0 rounded-lg" />
+        <GameCover game={game} sizes="56px" className="w-14 shrink-0 rounded-lg" />
         <div className="min-w-0 flex-1">
           <h3 className="truncate text-sm font-bold" title={game.title}>
             {game.title}

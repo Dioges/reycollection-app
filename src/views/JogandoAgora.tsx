@@ -22,7 +22,6 @@ export function JogandoAgora({ summary }: { summary: Overview }) {
       <GameCover
         game={game}
         sizes="(max-width: 767px) 78px, 132px"
-        small
         className="w-[78px] shrink-0 rounded-[10px] md:w-[132px] md:rounded-xl"
       />
       <div className="flex min-w-0 flex-1 flex-col gap-1.5 md:gap-2.5">
@@ -66,7 +65,7 @@ export function JogandoAgora({ summary }: { summary: Overview }) {
             <ul className="flex flex-col gap-2.5">
               {others.slice(0, 3).map((g) => (
                 <li key={g.id} className="flex items-center gap-2.5 text-[13px]">
-                  <GameCover game={g} small sizes="36px" className="w-9 shrink-0 rounded-md" />
+                  <GameCover game={g} sizes="36px" className="w-9 shrink-0 rounded-md" />
                   <div className="min-w-0">
                     <p className="truncate font-bold">{g.title}</p>
                     <p className="truncate text-muted">{g.platform}</p>

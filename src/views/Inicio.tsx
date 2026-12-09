@@ -13,6 +13,7 @@ import { useGameActions } from '@/forms/gameActions';
 import { overview, wishes } from '@/lib/collection';
 import { money, plural } from '@/lib/format';
 import { BuyButton } from './BuyButton';
+import { JogandoAgora } from './JogandoAgora';
 
 const MAX_PLATFORMS = 6;
 const LINK = 'shrink-0 py-2.5 text-[13px] text-muted hover:text-ink md:py-0';
@@ -23,8 +24,10 @@ function Stat({
   value,
   children,
   dark = false,
+  className = '',
 }: {
   id: string;
+  className?: string;
   label: string;
   value: ReactNode;
   children?: ReactNode;
@@ -33,7 +36,7 @@ function Stat({
   return (
     <div
       data-testid={`resumo-${id}`}
-      className={`rounded-2xl p-3.5 md:p-[18px] ${dark ? 'bg-rail text-white dark:ring-1 dark:ring-line-strong' : 'border border-line bg-surface'}`}
+      className={`${className} rounded-2xl p-3.5 md:p-[18px] ${dark ? 'bg-rail text-white dark:ring-1 dark:ring-line-strong' : 'border border-line bg-surface'}`}
     >
       <p className={`text-xs md:text-[13px] ${dark ? 'text-rail-muted' : 'text-muted'}`}>{label}</p>
       <p
@@ -100,7 +103,14 @@ export function Inicio() {
         <AddButton onClick={() => actions.add()}>Adicionar jogo</AddButton>
       </PageHeader>
 
-      <div className="mb-7 grid grid-cols-2 gap-2.5 md:grid-cols-4 md:gap-4">
+      {/* Enquanto carrega, um bloco no lugar do herói, para o resto não descer quando ele chegar. */}
+      {loading ? (
+        expected.playing && <Skeleton className="mb-6 h-[149px] rounded-2xl md:h-[218px]" />
+      ) : (
+        <JogandoAgora summary={o} />
+      )}
+
+      <div className="mb-7 grid grid-cols-2 gap-2.5 md:grid-cols-3 md:gap-4">
         <Stat id="total" label="Total de jogos" value={o.total} dark>
           <p className="text-[11px] text-rail-muted md:text-xs">
             na coleção · {plural(o.wishes, 'desejado', 'desejados')}
@@ -124,12 +134,8 @@ export function Inicio() {
             <div className="h-1.5 rounded-[3px] bg-progress" style={{ width: `${o.finishedShare * 100}%` }} />
           </div>
         </Stat>
-        <Stat id="jogando" label="Jogando agora" value={o.playing.length}>
-          <p className="truncate text-[11px] text-muted md:text-xs">
-            {o.playing.length ? o.playing.map((g) => g.title).join(' · ') : 'Nenhum no momento'}
-          </p>
-        </Stat>
         <Stat
+          className="col-span-2 md:col-span-1"
           id="valor"
           label="Valor investido"
           value={<span className="text-[22px] md:text-[32px]">{money(o.value)}</span>}
@@ -224,7 +230,7 @@ export function Inicio() {
             <ul className="flex flex-col gap-3">
               {radar.map((g) => (
                 <li key={g.id} data-testid="desejo" className="flex items-center gap-3 text-[13px]">
-                  <GameCover game={g} small sizes="36px" className="w-9 shrink-0 rounded-md" />
+                  <GameCover game={g} sizes="36px" className="w-9 shrink-0 rounded-md" />
                   <div className="min-w-0 flex-1">
                     <p className="truncate font-bold">{g.title}</p>
                     <p className="truncate text-muted">{g.platform}</p>

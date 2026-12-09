@@ -32,7 +32,7 @@ export function PurchaseDialog({ game, onClose }: { game: Game; onClose: () => v
     <Modal labelledBy={titleId} onClose={onClose} initialFocus={priceRef} variant="folha">
       <form onSubmit={submit} className="flex flex-col gap-4 p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] md:p-6">
         <div className="flex gap-4">
-          <GameCover game={game} small sizes="64px" className="w-16 shrink-0 rounded-lg" />
+          <GameCover game={game} sizes="64px" className="w-16 shrink-0 rounded-lg" />
           <div className="min-w-0">
             <p className="text-[11px] font-bold tracking-[0.12em] text-accent-ink">REGISTRAR COMPRA</p>
             <h2 id={titleId} className="mt-1 font-display text-lg leading-tight font-extrabold">
