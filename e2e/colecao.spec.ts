@@ -96,7 +96,7 @@ test('"Jogando agora" destaca um jogo e o marca como finalizado', async ({ page 
   });
   const hero = page.getByRole('region', { name: 'JOGANDO AGORA' });
   await expect(hero).toContainText('Zelda'); // o que mexeu por último
-  await expect(hero.getByTestId('na-fila')).toHaveText('1 quero jogar · 1 pausado');
+  await expect(hero.getByTestId('na-fila')).toHaveText(/^1 quero jogar\s*1 pausado$/);
 
   await hero.getByRole('button', { name: 'Marcar como finalizado' }).click();
   await expect(page.getByTestId('aviso')).toHaveText('Zelda foi para os finalizados.');

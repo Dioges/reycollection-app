@@ -76,10 +76,15 @@ export function JogandoAgora({ summary }: { summary: Overview }) {
           </>
         )}
         <h3 className="mt-2 text-xs text-muted">Na fila</h3>
-        <p className="font-display text-[26px] font-extrabold" data-testid="na-fila">
-          {summary.queue}{' '}
-          <span className="font-sans text-[13px] font-normal text-muted">
-            quero jogar · {summary.paused} {summary.paused === 1 ? 'pausado' : 'pausados'}
+        <p className="flex flex-col gap-0.5" data-testid="na-fila">
+          <span className="font-display text-[26px] leading-none font-extrabold">
+            {summary.queue} <span className="font-sans text-[13px] font-normal text-muted">quero jogar</span>
+          </span>
+          <span className="font-display text-[26px] leading-none font-extrabold">
+            {summary.paused}{' '}
+            <span className="font-sans text-[13px] font-normal text-muted">
+              {summary.paused === 1 ? 'pausado' : 'pausados'}
+            </span>
           </span>
         </p>
       </div>

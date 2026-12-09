@@ -12,7 +12,7 @@ const GAMES = [
 test('saudação e resumo contam só os jogos possuídos', async ({ page }) => {
   await openApp(page, 'inicio', { games: GAMES });
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Olá, Pessoa.');
-  await expect(page.getByTestId('resumo-total')).toContainText('3na coleção · 1 desejado');
+  await expect(page.getByTestId('resumo-total')).toContainText('3na coleção1 desejado');
   await expect(page.getByTestId('resumo-finalizados')).toContainText('1 33%');
   await expect(page.getByRole('progressbar', { name: 'Parte da coleção já finalizada' })).toHaveAttribute(
     'aria-valuenow',
@@ -30,8 +30,8 @@ test('recentes, plataformas e desejos no radar', async ({ page }) => {
   // Só o título escrito embaixo da capa (a capa gerada tem só as iniciais, e é decorativa).
   await expect(page.getByTestId('recente').getByRole('paragraph')).toHaveText(['Gamma', 'Beta', 'Alpha']);
   await expect(page.getByRole('list', { name: 'Jogos por plataforma' }).getByRole('listitem')).toHaveText([
-    /PC.*2 jogos · 67%/,
-    /PlayStation 5.*1 jogo · 33%/,
+    /PC.*2 jogos\s*67%/,
+    /PlayStation 5.*1 jogo\s*33%/,
   ]);
   await expect(page.getByTestId('desejo')).toHaveText([/Desejado/]);
   await page.getByRole('link', { name: 'Ver coleção' }).click();

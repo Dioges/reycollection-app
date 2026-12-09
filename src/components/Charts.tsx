@@ -10,6 +10,7 @@ export interface ChartItem {
   label: string; // embaixo da coluna ou ao lado da barra
   value: number; // tamanho da barra
   valueText: string; // o valor escrito
+  note?: string; // complemento ao lado do valor (ex.: a parte em %), com mais peso
   detail?: string; // texto extra no title (dica ao passar o mouse)
   highlight?: boolean;
   muted?: boolean; // linha de resumo ("Outras", "Anos anteriores"): fora da escala, em cinza
@@ -67,7 +68,10 @@ export function BarList({
           <div className="flex items-center gap-2">
             {before?.(item)}
             <span className="min-w-0 truncate">{item.label}</span>
-            <span className="ml-auto shrink-0 text-muted">{item.valueText}</span>
+            <span className="ml-auto shrink-0 text-muted">
+              {item.valueText}
+              {item.note && <span className="ml-2 font-medium text-ink">{item.note}</span>}
+            </span>
           </div>
           <div className="h-2 rounded-[4px] bg-line">
             <div

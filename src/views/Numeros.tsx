@@ -206,10 +206,15 @@ export function Numeros() {
             <span className="font-display text-[44px] leading-none font-extrabold">
               {rating.average === null ? '—' : decimal(rating.average)}
             </span>
-            <span className="text-[13px] text-muted">
-              {rating.count
-                ? `de 10 · ${plural(rating.count, 'jogo com nota', 'jogos com nota')}`
-                : 'Nenhum jogo com nota ainda.'}
+            <span className="flex flex-col text-[13px] text-muted">
+              {rating.count ? (
+                <>
+                  <span>de 10</span>
+                  <span>{plural(rating.count, 'jogo com nota', 'jogos com nota')}</span>
+                </>
+              ) : (
+                'Nenhum jogo com nota ainda.'
+              )}
             </span>
           </p>
           <div className="mt-auto flex flex-col gap-1.5">

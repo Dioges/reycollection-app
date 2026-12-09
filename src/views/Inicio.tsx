@@ -112,9 +112,8 @@ export function Inicio() {
 
       <div className="mb-7 grid grid-cols-2 gap-2.5 md:grid-cols-3 md:gap-4">
         <Stat id="total" label="Total de jogos" value={o.total} dark>
-          <p className="text-[11px] text-rail-muted md:text-xs">
-            na coleção · {plural(o.wishes, 'desejado', 'desejados')}
-          </p>
+          <p className="text-[11px] text-rail-muted md:text-xs">na coleção</p>
+          <p className="text-[11px] text-rail-muted md:text-xs">{plural(o.wishes, 'desejado', 'desejados')}</p>
         </Stat>
         <Stat
           id="finalizados"
@@ -204,7 +203,8 @@ export function Inicio() {
                 key: p.platform,
                 label: p.platform,
                 value: p.count,
-                valueText: `${plural(p.count, 'jogo', 'jogos')} · ${Math.round(p.share * 100)}%`,
+                valueText: plural(p.count, 'jogo', 'jogos'),
+                note: `${Math.round(p.share * 100)}%`,
               }))}
             />
           ) : (

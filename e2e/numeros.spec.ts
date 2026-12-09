@@ -25,7 +25,7 @@ test('mostra gastos, finalizados, fila, notas e mídia', async ({ page }) => {
   await expect(page.getByTestId('finalizados-sem-data')).toContainText('1 jogo finalizado sem data');
   await expect(page.getByTestId('fila')).toContainText('2');
   await expect(page.getByTestId('fila')).toContainText(/Finalize jogos .* Há também 1 jogo pausado\.$/);
-  await expect(page.getByTestId('nota-media')).toHaveText(/^8,5de 10 · 2 jogos com nota$/);
+  await expect(page.getByTestId('nota-media')).toHaveText(/^8,5de 10\s*2 jogos com nota$/);
   await expect(page.getByTestId('midia')).toHaveText('3 físicos (75%)1 digital (25%)');
 });
 
