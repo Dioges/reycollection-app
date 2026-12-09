@@ -1,6 +1,6 @@
 # Rey Collection (reycollection-app)
 
-SPA Vite 8 + React 19 + TypeScript 7 + Tailwind 4, com Supabase (auth, postgrest e a Edge Function `igdb` em `supabase/functions/igdb`, que é Deno). Migração do app antigo (`../ReyCollection`); plano e fases nas notas de memória do projeto.
+SPA Vite 8 + React 19 + TypeScript 7 + Tailwind 4, com Supabase (auth, postgrest e a Edge Function `igdb` em `supabase/functions/igdb`, que é Deno). Veio da migração do app antigo (repositório `Dioges/ReyCollection`, arquivado no GitHub), concluída em 09/12/2026; produção em `rey-collection.vercel.app` (projeto `rey-collection` da Vercel, publica a cada push na `main`).
 
 ## Comandos (Node 22.12+; `.nvmrc` = 24)
 

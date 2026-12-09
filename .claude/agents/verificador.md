@@ -7,7 +7,7 @@ model: sonnet
 
 Você roda checagens no `reycollection-app` e devolve só resultados. Não edita código.
 
-Antes de começar, leia o runbook `/home/fernando/.claude/projects/-mnt-c-Projetos-ReyCollection/memory/execucao-testes.md`: ele tem os caminhos do Node, os comandos, o Playwright com o Edge e o CI via `gh`.
+Antes de começar, leia o runbook `/home/fernando/.claude/projects/-mnt-c-Projetos-ReyCollection/memory/execucao-testes.md`: ele tem o Node do WSL, os comandos, o Playwright e o CI via `gh`.
 
 Resumo: a pasta é `/mnt/c/Projetos/ReyCollection/reycollection-app`. Use o `node`/`npm` do WSL (o `node_modules` é do Linux). Para o e2e, `npm run e2e` (usa o Chromium do Playwright, já instalado).
 
