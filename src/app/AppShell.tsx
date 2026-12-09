@@ -1,18 +1,19 @@
 // Casca do app: navegação (barra de ícones no computador, abas no celular), conteúdo da tela,
 // linha de estado do salvamento e o aviso rápido.
-import { lazy, type ReactNode, Suspense, useEffect } from 'react';
+import { type ReactNode, Suspense, useEffect } from 'react';
 import { Icon } from '@/components/Icon';
 import { useCollection } from '@/data/useCollection';
 import { useGameActions } from '@/forms/gameActions';
 import { BottomTabs } from './BottomTabs';
+import { idleLazy } from './idleLazy';
 import { NavRail } from './NavRail';
 import { closePanel, usePanel } from './panels';
 import { VIEW_INFO, type View } from './routes';
 import { Toast } from './Toast';
 
-// Baixadas só quando alguém abre a janela pela primeira vez.
-const AccountDialog = lazy(() => import('@/account/AccountDialog').then((m) => ({ default: m.AccountDialog })));
-const CoversDialog = lazy(() => import('@/covers/CoversDialog').then((m) => ({ default: m.CoversDialog })));
+// Fora do arquivo principal, baixadas logo depois de a página abrir (idleLazy).
+const AccountDialog = idleLazy(() => import('@/account/AccountDialog').then((m) => m.AccountDialog));
+const CoversDialog = idleLazy(() => import('@/covers/CoversDialog').then((m) => m.CoversDialog));
 
 export function AppShell({ view, children }: { view: View; children: ReactNode }) {
   const { saveStatus } = useCollection();

@@ -6,6 +6,8 @@ import { BarList } from '@/components/Charts';
 import { GameCover } from '@/components/GameCover';
 import { AddButton, PageHeader } from '@/components/PageHeader';
 import { PlatformDot } from '@/components/PlatformDot';
+import { Skeleton, Skeletons } from '@/components/Skeleton';
+import { loadingShape } from '@/data/loadingShape';
 import { useCollection } from '@/data/useCollection';
 import { useGameActions } from '@/forms/gameActions';
 import { overview, wishes } from '@/lib/collection';
@@ -70,7 +72,10 @@ function Section({
   );
 }
 
-const Empty = ({ children }: { children: ReactNode }) => <p className="text-sm text-muted">{children}</p>;
+// hidden: enquanto a coleção carrega, a mensagem ocupa o lugar dela sem aparecer (a página não pula quando chega).
+const Empty = ({ hidden = false, children }: { hidden?: boolean; children: ReactNode }) => (
+  <p className={`text-sm text-muted ${hidden ? 'invisible' : ''}`}>{children}</p>
+);
 
 export function Inicio() {
   const { games, account, status } = useCollection();
@@ -83,6 +88,7 @@ export function Inicio() {
   const percent = Math.round(o.finishedShare * 100);
   const platforms = o.platforms.slice(0, MAX_PLATFORMS);
   const loading = status === 'connecting';
+  const expected = loadingShape(); // o que havia na última visita: decide onde vão os blocos de carregamento
 
   return (
     <>
@@ -142,7 +148,16 @@ export function Inicio() {
           </a>
         }
       >
-        {o.recent.length ? (
+        {loading && expected.owned ? (
+          <div className="-mx-4 flex gap-3 overflow-hidden px-4 pb-1 md:mx-0 md:grid md:grid-cols-6 md:gap-[18px] md:px-0">
+            {Array.from({ length: 6 }, (_, i) => (
+              <div key={i} className="w-[104px] shrink-0 md:w-auto">
+                <Skeleton className="aspect-[3/4]" />
+                <Skeleton className="mt-2 h-4 w-3/4 rounded-md md:h-5" />
+              </div>
+            ))}
+          </div>
+        ) : o.recent.length ? (
           <ul className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-1 md:mx-0 md:grid md:grid-cols-6 md:gap-[18px] md:overflow-visible md:px-0">
             {o.recent.slice(0, 6).map((g) => (
               <li key={g.id} data-testid="recente" className="relative w-[104px] shrink-0 md:w-auto">
@@ -160,7 +175,7 @@ export function Inicio() {
             ))}
           </ul>
         ) : (
-          !loading && <Empty>Sua coleção começa aqui: os jogos que você cadastrar aparecem nesta lista.</Empty>
+          <Empty hidden={loading}>Sua coleção começa aqui: os jogos que você cadastrar aparecem nesta lista.</Empty>
         )}
       </Section>
 
@@ -170,7 +185,11 @@ export function Inicio() {
           title="Por plataforma"
           className="rounded-2xl border border-line bg-surface p-4 md:p-[18px]"
         >
-          {platforms.length ? (
+          {loading && expected.owned ? (
+            <div className="flex flex-col gap-3">
+              <Skeletons count={4} className="h-8 rounded-md" />
+            </div>
+          ) : platforms.length ? (
             <BarList
               label="Jogos por plataforma"
               max={o.total}
@@ -183,7 +202,7 @@ export function Inicio() {
               }))}
             />
           ) : (
-            !loading && <Empty>Sua coleção ainda não tem jogos.</Empty>
+            <Empty hidden={loading}>Sua coleção ainda não tem jogos.</Empty>
           )}
         </Section>
 
@@ -197,7 +216,11 @@ export function Inicio() {
             </a>
           }
         >
-          {radar.length ? (
+          {loading && expected.wishes ? (
+            <div className="flex flex-col gap-3">
+              <Skeletons count={3} className="h-12 rounded-md" />
+            </div>
+          ) : radar.length ? (
             <ul className="flex flex-col gap-3">
               {radar.map((g) => (
                 <li key={g.id} data-testid="desejo" className="flex items-center gap-3 text-[13px]">
@@ -211,7 +234,7 @@ export function Inicio() {
               ))}
             </ul>
           ) : (
-            !loading && <Empty>Ainda não há jogos na sua lista. Guarde aqui o próximo que você quer jogar.</Empty>
+            <Empty hidden={loading}>Ainda não há jogos na sua lista. Guarde aqui o próximo que você quer jogar.</Empty>
           )}
         </Section>
       </div>

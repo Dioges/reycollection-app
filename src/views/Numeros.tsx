@@ -2,6 +2,8 @@
 import { BarList, type ChartItem, ColumnChart } from '@/components/Charts';
 import { PageHeader } from '@/components/PageHeader';
 import { PlatformDot } from '@/components/PlatformDot';
+import { Skeleton, Skeletons } from '@/components/Skeleton';
+import { loadingShape } from '@/data/loadingShape';
 import { useCollection } from '@/data/useCollection';
 import { money, plural, todayLocal } from '@/lib/format';
 import { collectionStats, describeMonths, type Group, NO_DATE } from '@/lib/stats';
@@ -66,10 +68,15 @@ function Panel({
   );
 }
 
-const Empty = ({ children }: { children: ReactNode }) => <p className="text-sm text-muted">{children}</p>;
+// hidden: enquanto a coleção carrega, a mensagem ocupa o lugar dela sem aparecer (a página não pula quando chega).
+const Empty = ({ hidden = false, children }: { hidden?: boolean; children: ReactNode }) => (
+  <p className={`text-sm text-muted ${hidden ? 'invisible' : ''}`}>{children}</p>
+);
 
 export function Numeros() {
-  const { games: list } = useCollection();
+  const { games: list, status } = useCollection();
+  const loading = status === 'connecting';
+  const skeleton = loading && loadingShape().owned; // blocos de carregamento só se a coleção tinha jogos
   const stats = collectionStats(list, todayLocal());
   const { rating, media, backlog } = stats;
   const spent = stats.spendingByYear.reduce((sum, g) => sum + g.total, 0);
@@ -125,7 +132,9 @@ export function Numeros() {
       <PageHeader title="Seus números" subtitle="O que a sua coleção diz sobre você." />
       <div className="grid gap-4 md:grid-cols-3">
         <Panel title="Gastos por ano" aside={spent > 0 && `Total ${money(spent)}`} className="md:col-span-2">
-          {stats.spendingByYear.length ? (
+          {skeleton ? (
+            <Skeleton className="h-[166px] md:h-[182px]" />
+          ) : stats.spendingByYear.length ? (
             <>
               {spendingColumns.length > 0 && (
                 <ColumnChart label="Gastos por ano" color="bg-ink" items={spendingColumns} />
@@ -137,7 +146,7 @@ export function Numeros() {
               )}
             </>
           ) : (
-            <Empty>Informe o valor pago dos jogos para ver quanto gastou em cada ano.</Empty>
+            <Empty hidden={loading}>Informe o valor pago dos jogos para ver quanto gastou em cada ano.</Empty>
           )}
         </Panel>
 
@@ -157,19 +166,25 @@ export function Numeros() {
         </section>
 
         <Panel title="Gastos por plataforma">
-          {bars.length ? (
+          {skeleton ? (
+            <div className="flex flex-col gap-3">
+              <Skeletons count={4} className="h-8 rounded-md" />
+            </div>
+          ) : bars.length ? (
             <BarList
               label="Gastos por plataforma"
               items={bars}
               before={(item) => !item.muted && <PlatformDot platform={item.key} />}
             />
           ) : (
-            <Empty>Informe o valor pago dos jogos para ver os gastos por plataforma.</Empty>
+            <Empty hidden={loading}>Informe o valor pago dos jogos para ver os gastos por plataforma.</Empty>
           )}
         </Panel>
 
         <Panel title="Finalizados por ano">
-          {stats.finishedByYear.length ? (
+          {skeleton ? (
+            <Skeleton className="h-[166px] md:h-[182px]" />
+          ) : stats.finishedByYear.length ? (
             <>
               {finishedColumns.length > 0 && (
                 <ColumnChart label="Finalizados por ano" color="bg-progress" items={finishedColumns} />
@@ -182,7 +197,7 @@ export function Numeros() {
               )}
             </>
           ) : (
-            <Empty>Nenhum jogo finalizado ainda.</Empty>
+            <Empty hidden={loading}>Nenhum jogo finalizado ainda.</Empty>
           )}
         </Panel>
 

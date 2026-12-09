@@ -8,6 +8,9 @@
     <!-- As duas fontes principais começam a baixar junto com a página, sem esperar o CSS pedir. -->
     <link rel="preload" href="/fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <!-- Abre a conexão com o Supabase (endereço, criptografia) enquanto o JavaScript ainda baixa: quando o app
+         pede a sessão e a coleção, a conexão já está pronta. crossorigin: o app chama o Supabase com fetch (CORS). -->
+    <link rel="preconnect" href="https://ckdionqrxycnxobbshmj.supabase.co" crossorigin />
     <!-- Aplica o tema antes de o React carregar, para a página não piscar clara quando o tema é escuro.
          Mesma regra do app atual: a escolha salva em rey-theme; sem escolha, a preferência do sistema. -->
     <script>

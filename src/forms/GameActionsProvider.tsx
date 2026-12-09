@@ -1,13 +1,15 @@
 // Dono das janelas de jogo: abre o formulário (cadastro ou edição) e o "Comprei!" quando uma tela pede, e cuida
 // da exclusão com "Desfazer". Fica em volta de todo o app, para qualquer tela (e o botão + do celular) usar.
-import { lazy, type ReactNode, Suspense, useMemo, useState } from 'react';
+import { type ReactNode, Suspense, useMemo, useState } from 'react';
+import { idleLazy } from '@/app/idleLazy';
 import { useCollectionStore } from '@/data/useCollection';
 import type { Game } from '@/lib/types';
 import { type GameActions, GameActionsContext } from './gameActions';
 
-// As janelas só são baixadas na primeira vez que alguém abre uma (lazy): a tela inicial carrega mais rápido.
-const GameDialog = lazy(() => import('./GameDialog').then((m) => ({ default: m.GameDialog })));
-const PurchaseDialog = lazy(() => import('./PurchaseDialog').then((m) => ({ default: m.PurchaseDialog })));
+// As janelas ficam fora do arquivo principal (a tela inicial carrega mais rápido) e são baixadas logo depois de a
+// página abrir, quando o navegador fica livre (idleLazy): na hora de abrir, já estão prontas.
+const GameDialog = idleLazy(() => import('./GameDialog').then((m) => m.GameDialog));
+const PurchaseDialog = idleLazy(() => import('./PurchaseDialog').then((m) => m.PurchaseDialog));
 
 type Request =
   | { mode: 'add'; wishlist: boolean; id: number }

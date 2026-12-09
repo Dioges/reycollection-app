@@ -85,7 +85,11 @@ export const remoteGames = (page: Page) =>
 export const remoteGame = async (page: Page, id: string) => (await remoteGames(page)).find((g) => g.id === id);
 
 // Títulos dos cartões na ordem da tela.
-export const cardTitles = (page: Page) => page.getByTestId('cartao-jogo').getByRole('heading').allTextContents();
+// Espera a lista da Coleção acompanhar a busca (ela se atualiza logo depois da letra digitada: data-stale).
+export async function cardTitles(page: Page) {
+  await expect(page.locator('[data-stale]')).toHaveCount(0);
+  return page.getByTestId('cartao-jogo').getByRole('heading').allTextContents();
+}
 
 // Respostas da função igdb para os testes (window.MOCK_INVOKE no Supabase simulado).
 export const mockSearch = (page: Page, games: unknown[]) =>

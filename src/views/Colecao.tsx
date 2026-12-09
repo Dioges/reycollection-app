@@ -1,9 +1,12 @@
 // Tela "Minha coleção": jogo em destaque, busca, filtros, ordenação e os jogos em grade ou em lista.
 // Os filtros moram no App (sobrevivem à troca de tela); aqui só são lidos e alterados.
-import { lazy, Suspense, useEffect, useId, useRef, useState } from 'react';
+import { Suspense, useDeferredValue, useEffect, useId, useRef, useState } from 'react';
+import { idleLazy } from '@/app/idleLazy';
 import { GameCard } from '@/components/GameCard';
 import { Icon } from '@/components/Icon';
 import { AddButton, PageHeader } from '@/components/PageHeader';
+import { Skeleton } from '@/components/Skeleton';
+import { loadingShape } from '@/data/loadingShape';
 import { useCollection } from '@/data/useCollection';
 import { useGameActions } from '@/forms/gameActions';
 import { allSelected, toggleAll } from '@/lib/bulk';
@@ -20,11 +23,12 @@ import {
 } from '@/lib/collection';
 import type { Status } from '@/lib/types';
 import { JogandoAgora } from './JogandoAgora';
+import { useShowMore } from './useShowMore';
 
 export type Layout = 'grade' | 'lista';
 
-// A barra da seleção em lote só é baixada quando alguém entra no modo de seleção.
-const SelectionBar = lazy(() => import('./SelectionBar').then((m) => ({ default: m.SelectionBar })));
+// A barra da seleção em lote fica fora do arquivo principal e é baixada quando o navegador fica livre.
+const SelectionBar = idleLazy(() => import('./SelectionBar').then((m) => m.SelectionBar));
 
 const STATUS_TABS: [Status | '', string][] = [
   ['', 'Todos'],
@@ -33,6 +37,11 @@ const STATUS_TABS: [Status | '', string][] = [
   ['Pausado', 'Pausados'],
   ['Quero jogar', 'Quero jogar'],
 ];
+
+const GRID: Record<Layout, string> = {
+  grade: 'grid grid-cols-2 gap-x-3.5 gap-y-5 sm:grid-cols-3 lg:grid-cols-5 xl:grid-cols-6 md:gap-x-5',
+  lista: 'grid gap-2 lg:grid-cols-2',
+};
 
 const CONTROL =
   'h-11 min-w-0 rounded-[10px] border border-line-strong bg-surface px-3 text-base text-ink md:h-[38px] md:text-[13px]';
@@ -81,7 +90,16 @@ export function Colecao({ filters, onFiltersChange, layout, onLayoutChange, focu
     genre: genres.includes(filters.genre) ? filters.genre : '',
   };
   const set = (change: Partial<CollectionFilters>) => onFiltersChange({ ...f, ...change });
-  const visible = visibleGames(games, f);
+  // A busca filtra com prioridade baixa: a letra aparece no campo na hora, e a lista se atualiza logo depois
+  // (se a pessoa digitar outra letra antes, o React descarta a lista antiga e já calcula a nova).
+  const query = useDeferredValue(f.query);
+  const stale = query !== f.query; // a lista ainda é a da busca anterior
+  const visible = visibleGames(games, { ...f, query });
+  const {
+    count: shownCount,
+    more,
+    marker,
+  } = useShowMore(visible.length, [query, f.status, f.platform, f.genre, f.media, f.sort, layout].join('|'));
   const visibleIds = visible.map((g) => g.id);
   // Só os jogos marcados que ainda estão na coleção (um jogo excluído em outra aba some da seleção).
   const selectedGames = selection ? games.filter((g) => selection.has(g.id) && !g.wishlist) : [];
@@ -95,12 +113,15 @@ export function Colecao({ filters, onFiltersChange, layout, onLayoutChange, focu
   const summary = overview(games);
   const panelFilters = [f.platform, f.genre, f.media].filter(Boolean).length;
   const filtered = panelFilters > 0 || f.status !== '' || f.query.trim() !== '';
-  const count =
-    status === 'connecting'
-      ? 'Carregando…'
-      : filtered
-        ? `${visible.length} de ${summary.total} ${summary.total === 1 ? 'jogo' : 'jogos'}`
-        : `${summary.total} ${summary.total === 1 ? 'jogo' : 'jogos'}`;
+  const loading = status === 'connecting';
+  // O que havia na última visita decide o que aparece enquanto carrega: blocos cinzas onde havia jogos; onde não
+  // havia, a caixa de "coleção vazia" guarda o lugar sem aparecer (invisible). Assim a página não pula.
+  const expected = loadingShape();
+  const count = loading
+    ? 'Carregando…'
+    : filtered
+      ? `${visible.length} de ${summary.total} ${summary.total === 1 ? 'jogo' : 'jogos'}`
+      : `${summary.total} ${summary.total === 1 ? 'jogo' : 'jogos'}`;
 
   return (
     <>
@@ -123,7 +144,12 @@ export function Colecao({ filters, onFiltersChange, layout, onLayoutChange, focu
         <AddButton onClick={() => actions.add()}>Adicionar jogo</AddButton>
       </PageHeader>
 
-      <JogandoAgora summary={summary} />
+      {/* Enquanto carrega, um bloco no lugar do "Jogando agora", para os filtros não descerem quando ele chegar. */}
+      {loading ? (
+        expected.playing && <Skeleton className="mb-6 h-[149px] rounded-2xl md:h-[218px]" />
+      ) : (
+        <JogandoAgora summary={summary} />
+      )}
 
       <div className="mb-5 flex flex-wrap items-center gap-2">
         <div
@@ -229,17 +255,23 @@ export function Colecao({ filters, onFiltersChange, layout, onLayoutChange, focu
         </div>
       </div>
 
-      {visible.length ? (
-        <ul
-          data-testid="jogos"
-          data-layout={layout}
-          className={
-            layout === 'grade'
-              ? 'grid grid-cols-2 gap-x-3.5 gap-y-5 sm:grid-cols-3 lg:grid-cols-5 xl:grid-cols-6 md:gap-x-5'
-              : 'grid gap-2 lg:grid-cols-2'
-          }
-        >
-          {visible.map((game) => (
+      {loading && expected.owned ? (
+        <div className={GRID[layout]}>
+          {Array.from({ length: 12 }, (_, i) =>
+            layout === 'grade' ? (
+              <div key={i}>
+                <Skeleton className="aspect-[3/4]" />
+                <Skeleton className="mt-2.5 h-5 w-3/4 rounded-md" />
+                <Skeleton className="mt-0.5 h-4 w-1/2 rounded-md" />
+              </div>
+            ) : (
+              <Skeleton key={i} className="h-[97px] rounded-2xl" />
+            ),
+          )}
+        </div>
+      ) : visible.length ? (
+        <ul data-testid="jogos" data-layout={layout} data-stale={stale || undefined} className={GRID[layout]}>
+          {visible.slice(0, shownCount).map((game) => (
             <li key={game.id} className="min-w-0">
               <GameCard
                 game={game}
@@ -249,27 +281,29 @@ export function Colecao({ filters, onFiltersChange, layout, onLayoutChange, focu
               />
             </li>
           ))}
+          {/* Marcador depois do último cartão: quando chega perto da tela, entram mais jogos (useShowMore). */}
+          {more && <li ref={marker} aria-hidden="true" data-testid="mais-jogos" className="col-span-full h-px" />}
         </ul>
       ) : (
-        status !== 'connecting' && (
-          <div className="rounded-2xl border border-dashed border-line-strong bg-surface px-6 py-10 text-center">
-            <p className="font-display text-base font-bold">
-              {summary.total ? 'Nenhum jogo encontrado' : 'Sua coleção começa aqui'}
-            </p>
-            <p className="mt-1 text-sm text-muted">
-              {summary.total ? 'Tente ajustar os filtros ou a busca.' : 'Os jogos que você cadastrar aparecem aqui.'}
-            </p>
-            {filtered && (
-              <button
-                type="button"
-                onClick={() => onFiltersChange({ ...NO_FILTERS, sort: f.sort })}
-                className={`${CONTROL} mt-4 font-semibold`}
-              >
-                Limpar filtros
-              </button>
-            )}
-          </div>
-        )
+        <div
+          className={`rounded-2xl border border-dashed border-line-strong bg-surface px-6 py-10 text-center ${loading ? 'invisible' : ''}`}
+        >
+          <p className="font-display text-base font-bold">
+            {summary.total ? 'Nenhum jogo encontrado' : 'Sua coleção começa aqui'}
+          </p>
+          <p className="mt-1 text-sm text-muted">
+            {summary.total ? 'Tente ajustar os filtros ou a busca.' : 'Os jogos que você cadastrar aparecem aqui.'}
+          </p>
+          {filtered && (
+            <button
+              type="button"
+              onClick={() => onFiltersChange({ ...NO_FILTERS, sort: f.sort })}
+              className={`${CONTROL} mt-4 font-semibold`}
+            >
+              Limpar filtros
+            </button>
+          )}
+        </div>
       )}
       {selection && (
         <>

@@ -4,9 +4,11 @@ import { GameCover } from '@/components/GameCover';
 import { Icon } from '@/components/Icon';
 import { AddButton, PageHeader } from '@/components/PageHeader';
 import { PlatformDot } from '@/components/PlatformDot';
+import { loadingShape } from '@/data/loadingShape';
 import { useCollection } from '@/data/useCollection';
 import { useGameActions } from '@/forms/gameActions';
 import { wishes } from '@/lib/collection';
+import { Skeletons } from '@/components/Skeleton';
 import { BuyButton } from './BuyButton';
 
 export function Desejos() {
@@ -22,7 +24,11 @@ export function Desejos() {
       <PageHeader title="Lista de desejos" subtitle={<span data-testid="contagem">{subtitle}</span>}>
         <AddButton onClick={() => actions.add(true)}>Adicionar desejo</AddButton>
       </PageHeader>
-      {list.length ? (
+      {status === 'connecting' && loadingShape().wishes ? (
+        <div className="grid gap-3 md:grid-cols-2 md:gap-5 xl:grid-cols-3">
+          <Skeletons count={3} className="h-[137px] rounded-2xl md:h-[162px]" />
+        </div>
+      ) : list.length ? (
         <ul data-testid="jogos" className="grid gap-3 md:grid-cols-2 md:gap-5 xl:grid-cols-3">
           {list.map((g) => (
             <li key={g.id}>
@@ -64,12 +70,12 @@ export function Desejos() {
           </li>
         </ul>
       ) : (
-        status !== 'connecting' && (
-          <div className="rounded-2xl border border-dashed border-line-strong bg-surface px-6 py-10 text-center">
-            <p className="font-display text-base font-bold">Sua lista está esperando por você</p>
-            <p className="mt-1 text-sm text-muted">Guarde aqui os jogos que quer conhecer em breve.</p>
-          </div>
-        )
+        <div
+          className={`rounded-2xl border border-dashed border-line-strong bg-surface px-6 py-10 text-center ${status === 'connecting' ? 'invisible' : ''}`}
+        >
+          <p className="font-display text-base font-bold">Sua lista está esperando por você</p>
+          <p className="mt-1 text-sm text-muted">Guarde aqui os jogos que quer conhecer em breve.</p>
+        </div>
       )}
     </>
   );

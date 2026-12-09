@@ -111,3 +111,27 @@ test('coleção vazia convida a começar e não mostra o destaque', async ({ pag
   await expect(page.getByText('Sua coleção começa aqui')).toBeVisible();
   await expect(page.getByRole('region', { name: 'JOGANDO AGORA' })).toHaveCount(0);
 });
+
+test('coleção grande aparece aos poucos: 60 jogos e mais ao rolar até o fim', async ({ page }) => {
+  const many = Array.from({ length: 130 }, (_, i) =>
+    game(`g${i}`, `Jogo ${String(i + 1).padStart(3, '0')}`, 'PC', { addedAt: 1000 - i }),
+  );
+  await openApp(page, 'colecao', { games: many });
+  await expect(page.getByTestId('contagem')).toHaveText('130 jogos');
+  const cards = page.getByTestId('cartao-jogo');
+  await expect(cards).toHaveCount(60);
+
+  // Rolar até o marcador no fim da lista traz mais jogos, até acabar (aí o marcador some).
+  await page.getByTestId('mais-jogos').scrollIntoViewIfNeeded();
+  await expect(cards).toHaveCount(120);
+  await page.getByTestId('mais-jogos').scrollIntoViewIfNeeded();
+  await expect(cards).toHaveCount(130);
+  await expect(page.getByTestId('mais-jogos')).toHaveCount(0);
+
+  // A busca procura em todos os jogos, não só nos que já apareceram; e volta a mostrar 60 depois.
+  const search = page.getByRole('searchbox', { name: 'Buscar na coleção' });
+  await search.fill('jogo 130');
+  expect(await cardTitles(page)).toEqual(['Jogo 130']);
+  await search.fill('');
+  await expect(cards).toHaveCount(60);
+});
