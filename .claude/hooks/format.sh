@@ -8,7 +8,7 @@ case "$f" in
 esac
 case "$f" in */supabase/*|*/dist/*|*/dist-e2e/*|*/node_modules/*|*/package-lock.json) exit 0 ;; esac
 root="$(cd "$(dirname "$0")/../.." && pwd)"
-source "$root/.claude/hooks/node-win.sh"
-rel="${f#"$root"/}"  # caminho relativo: o node.exe do Windows não entende caminhos do WSL
+source "$root/.claude/hooks/node.sh"
+rel="${f#"$root"/}"
 cd "$root" && rey_node node_modules/prettier/bin/prettier.cjs --write --log-level warn "$rel" >&2 || true
 exit 0
