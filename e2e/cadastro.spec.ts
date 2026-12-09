@@ -65,7 +65,7 @@ test('cópia digital não repete a física, mas duas digitais repetem', async ({
   };
   await addDigital();
   await expect(dialog(page)).toHaveCount(0);
-  const digital = page.getByTestId('cartao-jogo').filter({ hasText: 'Game Boy · Digital' });
+  const digital = page.getByTestId('cartao-jogo').filter({ hasText: /Game Boy.*Digital/ });
   await expect(digital).toHaveCount(1);
   await addDigital();
   await expect(dialog(page).getByRole('alert')).toBeVisible();

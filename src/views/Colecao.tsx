@@ -181,41 +181,6 @@ export function Colecao({ filters, onFiltersChange, layout, onLayoutChange, focu
           Filtros{panelFilters > 0 && ` (${panelFilters})`}
         </button>
 
-        <div id={panelId} className={`${panelOpen ? 'grid' : 'hidden'} w-full grid-cols-1 gap-2 md:flex md:w-auto`}>
-          <select
-            aria-label="Plataforma"
-            value={f.platform}
-            onChange={(e) => set({ platform: e.target.value })}
-            className={`${CONTROL} md:max-w-48`}
-          >
-            <option value="">Todas as plataformas</option>
-            {platforms.map((name) => (
-              <option key={name}>{name}</option>
-            ))}
-          </select>
-          <select
-            aria-label="Gênero"
-            value={f.genre}
-            onChange={(e) => set({ genre: e.target.value })}
-            className={`${CONTROL} md:max-w-48`}
-          >
-            <option value="">Todos os gêneros</option>
-            {genres.map((name) => (
-              <option key={name}>{name}</option>
-            ))}
-          </select>
-          <select
-            aria-label="Mídia"
-            value={f.media}
-            onChange={(e) => set({ media: e.target.value as MediaFilter })}
-            className={`${CONTROL} md:max-w-48`}
-          >
-            <option value="">Físico e digital</option>
-            <option value="fisico">Só físicos</option>
-            <option value="digital">Só digitais</option>
-          </select>
-        </div>
-
         <div className="ml-auto flex items-center gap-2">
           <button
             type="button"
@@ -252,6 +217,41 @@ export function Colecao({ filters, onFiltersChange, layout, onLayoutChange, focu
               <Icon name={value} className="size-4" />
             </button>
           ))}
+        </div>
+
+        <div id={panelId} className={`${panelOpen ? 'grid' : 'hidden'} w-full grid-cols-1 gap-2 md:flex md:w-full`}>
+          <select
+            aria-label="Plataforma"
+            value={f.platform}
+            onChange={(e) => set({ platform: e.target.value })}
+            className={`${CONTROL} md:max-w-48`}
+          >
+            <option value="">Todas as plataformas</option>
+            {platforms.map((name) => (
+              <option key={name}>{name}</option>
+            ))}
+          </select>
+          <select
+            aria-label="Gênero"
+            value={f.genre}
+            onChange={(e) => set({ genre: e.target.value })}
+            className={`${CONTROL} md:max-w-48`}
+          >
+            <option value="">Todos os gêneros</option>
+            {genres.map((name) => (
+              <option key={name}>{name}</option>
+            ))}
+          </select>
+          <select
+            aria-label="Mídia"
+            value={f.media}
+            onChange={(e) => set({ media: e.target.value as MediaFilter })}
+            className={`${CONTROL} md:max-w-48`}
+          >
+            <option value="">Físico e digital</option>
+            <option value="fisico">Só físicos</option>
+            <option value="digital">Só digitais</option>
+          </select>
         </div>
       </div>
 

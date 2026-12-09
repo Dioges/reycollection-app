@@ -1,7 +1,6 @@
 // Tela "Lista de desejos": os jogos que a pessoa quer ter. Clicar no cartão edita; "Comprei!" registra a compra
 // e leva o jogo para a coleção.
 import { GameCover } from '@/components/GameCover';
-import { Icon } from '@/components/Icon';
 import { AddButton, PageHeader } from '@/components/PageHeader';
 import { PlatformDot } from '@/components/PlatformDot';
 import { loadingShape } from '@/data/loadingShape';
@@ -48,7 +47,9 @@ export function Desejos() {
                   <p className="flex items-center gap-1.5 text-[13px] text-muted">
                     <PlatformDot platform={g.platform} />
                     {g.platform}
-                    {g.digital && ' · Digital'}
+                    {g.digital && (
+                      <span className="rounded bg-line px-1.5 text-[11px] font-medium text-ink">Digital</span>
+                    )}
                   </p>
                   {g.genre && <p className="text-[13px] text-muted">{g.genre}</p>}
                   <div className="mt-auto pt-2">
@@ -58,16 +59,6 @@ export function Desejos() {
               </article>
             </li>
           ))}
-          <li>
-            <button
-              type="button"
-              onClick={() => actions.add(true)}
-              className="flex min-h-32 w-full flex-col items-center justify-center gap-1.5 rounded-2xl border-2 border-dashed border-line-strong text-sm text-muted hover:border-muted hover:text-ink md:h-full"
-            >
-              <Icon name="mais" className="size-6 text-ink" />
-              Adicionar um jogo que você quer
-            </button>
-          </li>
         </ul>
       ) : (
         <div

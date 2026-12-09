@@ -7,6 +7,10 @@ import { PlatformDot } from './PlatformDot';
 
 const media = (g: Game) => (g.digital ? ' · Digital' : '');
 
+function DigitalTag() {
+  return <span className="shrink-0 rounded bg-line px-1.5 text-[11px] font-medium text-ink">Digital</span>;
+}
+
 function StatusPill({ status, className = '' }: { status: string; className?: string }) {
   return (
     <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap ${className}`}>
@@ -128,10 +132,8 @@ export function GameCard({
         </h3>
         <p className="mt-0.5 flex items-center gap-1.5 text-xs text-muted">
           <PlatformDot platform={game.platform} />
-          <span className="truncate">
-            {game.platform}
-            {media(game)}
-          </span>
+          <span className="truncate">{game.platform}</span>
+          {game.digital && <DigitalTag />}
           <span className="ml-auto shrink-0 text-ink">{ratingText(game)}</span>
         </p>
       </div>

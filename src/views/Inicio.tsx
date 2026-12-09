@@ -144,7 +144,7 @@ export function Inicio() {
         className="mb-7"
         link={
           <a href="#colecao" className={LINK}>
-            Ver coleção →
+            Ver coleção
           </a>
         }
       >
@@ -212,7 +212,7 @@ export function Inicio() {
           className="rounded-2xl border border-line bg-surface p-4 md:p-[18px]"
           link={
             <a href="#wishlist" className={LINK}>
-              Lista de desejos →
+              Lista de desejos
             </a>
           }
         >

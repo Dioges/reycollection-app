@@ -26,8 +26,8 @@ export function JogandoAgora({ summary }: { summary: Overview }) {
         className="w-[78px] shrink-0 rounded-[10px] md:w-[132px] md:rounded-xl"
       />
       <div className="flex min-w-0 flex-1 flex-col gap-1.5 md:gap-2.5">
-        <h2 id="jogando-agora" className="text-[11px] font-bold tracking-[0.14em] text-accent-ink md:text-xs">
-          JOGANDO AGORA
+        <h2 id="jogando-agora" className="text-[13px] font-bold text-accent-ink md:text-sm">
+          Jogando agora
         </h2>
         <p className="font-display text-[17px] leading-tight font-extrabold md:text-[28px]">{game.title}</p>
         <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted md:text-sm">

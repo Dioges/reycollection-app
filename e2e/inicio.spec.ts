@@ -31,7 +31,7 @@ test('recentes, plataformas e desejos no radar', async ({ page }) => {
     /PlayStation 5.*1 jogo · 33%/,
   ]);
   await expect(page.getByTestId('desejo')).toHaveText([/Desejado/]);
-  await page.getByRole('link', { name: 'Ver coleção →' }).click();
+  await page.getByRole('link', { name: 'Ver coleção' }).click();
   await expect(page).toHaveURL(/#colecao$/);
 });
 
