@@ -4,6 +4,7 @@
 // Barras com ponta arredondada de 4 px, presas na linha de base; o title dá o detalhe ao passar o mouse.
 
 import type { ReactNode } from 'react';
+import { platformStyle } from './platformStyle';
 
 export interface ChartItem {
   key: string;
@@ -12,6 +13,7 @@ export interface ChartItem {
   valueText: string; // o valor escrito
   note?: string; // complemento ao lado do valor (ex.: a parte em %), com mais peso
   detail?: string; // texto extra no title (dica ao passar o mouse)
+  platform?: string; // barra nas cores desta plataforma (src/lib/platformColors.ts)
   highlight?: boolean;
   muted?: boolean; // linha de resumo ("Outras", "Anos anteriores"): fora da escala, em cinza
 }
@@ -48,39 +50,68 @@ export function ColumnChart({ items, color, label }: { items: ChartItem[]; color
   );
 }
 
-// Barras horizontais (ex.: gastos por plataforma). before: algo antes do rótulo (o ponto da plataforma).
+// Barras horizontais (ex.: jogos e gastos por plataforma). before: algo antes do rótulo (o ponto da plataforma).
+// onSelect: cada linha vira um botão (ex.: abrir a coleção filtrada); selectLabel é o nome dele para leitor de tela.
+// columns: com muitas linhas, no computador elas se dividem em duas colunas (nenhuma fica escondida).
 export function BarList({
   items,
   label,
   before,
   max: fixedMax,
+  onSelect,
+  selectLabel,
+  columns = false,
 }: {
   items: ChartItem[];
   label: string;
   before?: (item: ChartItem) => ReactNode;
-  max?: number; // escala fixa (ex.: o total da coleção); sem ela, a maior barra é a cheia
+  max?: number; // escala fixa; sem ela, a maior barra é a cheia
+  onSelect?: (item: ChartItem) => void;
+  selectLabel?: (item: ChartItem) => string;
+  columns?: boolean;
 }) {
   const max = fixedMax ?? scale(items);
   return (
-    <ul aria-label={label} className="flex flex-col gap-3">
-      {items.map((item) => (
-        <li key={item.key} title={item.detail} className="flex flex-col gap-1.5 text-[13px]">
-          <div className="flex items-center gap-2">
-            {before?.(item)}
-            <span className="min-w-0 truncate">{item.label}</span>
-            <span className="ml-auto shrink-0 text-muted">
-              {item.valueText}
-              {item.note && <span className="ml-2 font-medium text-ink">{item.note}</span>}
-            </span>
-          </div>
-          <div className="h-2 rounded-[4px] bg-line">
-            <div
-              className={`h-2 rounded-[4px] ${item.muted ? 'bg-muted/50' : 'bg-ink'}`}
-              style={{ width: `${item.muted ? 100 : Math.max(2, (item.value / max) * 100)}%` }}
-            />
-          </div>
-        </li>
-      ))}
+    <ul aria-label={label} className={`flex flex-col gap-3 ${columns ? 'md:grid md:grid-cols-2 md:gap-x-8' : ''}`}>
+      {items.map((item) => {
+        const row = (
+          <>
+            <div className="flex items-center gap-2">
+              {before?.(item)}
+              <span className="min-w-0 truncate">{item.label}</span>
+              <span className="ml-auto shrink-0 text-muted">
+                {item.valueText}
+                {item.note && <span className="ml-2 font-medium text-ink">{item.note}</span>}
+              </span>
+            </div>
+            <div className="h-2 rounded-[4px] bg-line">
+              <div
+                className={`h-2 rounded-[4px] ${item.muted ? 'bg-muted/50' : item.platform ? 'plat-bar' : 'bg-ink'}`}
+                style={{
+                  ...(item.platform && !item.muted ? platformStyle(item.platform) : {}),
+                  width: `${item.muted ? 100 : Math.max(2, (item.value / max) * 100)}%`,
+                }}
+              />
+            </div>
+          </>
+        );
+        return (
+          <li key={item.key} title={item.detail} className="text-[13px]">
+            {onSelect ? (
+              <button
+                type="button"
+                onClick={() => onSelect(item)}
+                aria-label={selectLabel?.(item)}
+                className="-mx-2 flex min-h-11 w-[calc(100%+1rem)] cursor-pointer flex-col justify-center gap-1.5 rounded-lg px-2 py-1 text-left hover:bg-page focus-visible:outline-3 focus-visible:outline-offset-1 focus-visible:outline-accent-ink"
+              >
+                {row}
+              </button>
+            ) : (
+              <div className="flex flex-col gap-1.5">{row}</div>
+            )}
+          </li>
+        );
+      })}
     </ul>
   );
 }

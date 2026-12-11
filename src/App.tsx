@@ -33,7 +33,14 @@ export default function App() {
   return (
     <GameActionsProvider>
       <AppShell view={view}>
-        {view === 'inicio' && <Inicio />}
+        {view === 'inicio' && (
+          <Inicio
+            onPickPlatform={(platform) => {
+              setFilters({ ...NO_FILTERS, platform }); // abre a coleção só com esta plataforma
+              location.hash = 'colecao';
+            }}
+          />
+        )}
         {view === 'colecao' && (
           <Colecao
             filters={filters}

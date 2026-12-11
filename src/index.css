@@ -113,6 +113,23 @@
   }
 }
 
+/* Cores de plataforma (src/lib/platformColors.ts): o componente põe as variáveis --pl-* no elemento
+   (platformStyle) e estas classes escolhem a do tema, sem JavaScript. plat-bar: ponto e barra; plat-tag: etiqueta. */
+@utility plat-bar {
+  background-color: var(--pl-bar-l);
+  &:where(.dark, .dark *) {
+    background-color: var(--pl-bar-d);
+  }
+}
+@utility plat-tag {
+  background-color: var(--pl-bg-l);
+  color: var(--pl-fg-l);
+  &:where(.dark, .dark *) {
+    background-color: var(--pl-bg-d);
+    color: var(--pl-fg-d);
+  }
+}
+
 /* Faixas que rolam para o lado (status da Coleção, recentes do Início, "Jogando agora"): sem a barra de rolagem,
    que no celular aparecia como uma barra preta embaixo dos botões. A rolagem continua (dedo, trackpad, mouse).
    scrollbar-width cobre Firefox e Chrome novos; ::-webkit-scrollbar, o Safari (iPhone) e Chrome antigos. */

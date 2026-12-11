@@ -1,5 +1,5 @@
 // Tela inicial: resumo, adicionados recentemente, plataformas e desejos no radar.
-import { expect, game, openApp, test } from './helpers.ts';
+import { backToTab, cardTitles, expect, game, openApp, test } from './helpers.ts';
 
 // Coleção pequena, com números fáceis de conferir: 3 jogos possuídos e 1 desejo (que não entra nas contas).
 const GAMES = [
@@ -37,6 +37,53 @@ test('recentes, plataformas e desejos no radar', async ({ page }) => {
   await expect(page.getByTestId('desejo')).toHaveText([/Desejado/]);
   await page.getByRole('link', { name: 'Ver coleção' }).click();
   await expect(page).toHaveURL(/#colecao$/);
+});
+
+// 12 plataformas (mais que as 6 que o gráfico antigo mostrava), físicas e digitais, e um desejo que não conta.
+const MANY = [
+  ...Array.from({ length: 12 }, (_, i) =>
+    Array.from({ length: 12 - i }, (_, n) =>
+      game(`p${i}-${n}`, `Jogo ${i}-${n}`, `Plataforma ${i}`, { status: 'Finalizado', digital: n % 2 === 0 }),
+    ),
+  ).flat(),
+  game('w', 'Desejado', 'PC', { wishlist: true }),
+];
+const TOTAL = (12 * 13) / 2; // 78
+
+test('o gráfico mostra todas as plataformas, com quantidade e percentual certos', async ({ page }) => {
+  await openApp(page, 'inicio', { games: MANY });
+  const rows = page.getByRole('list', { name: 'Jogos por plataforma' }).getByRole('listitem');
+  await expect(rows).toHaveCount(12);
+  await expect(page.getByTestId('resumo-plataformas')).toHaveText(`${TOTAL} jogos · 12 plataformas`);
+  await expect(rows.first()).toContainText(`Plataforma 0`);
+  await expect(rows.first()).toHaveText(new RegExp(`12 jogos\\s*${Math.round((12 / TOTAL) * 100)}%`));
+  await expect(rows.last()).toContainText('1 jogo');
+  // Barra proporcional à maior: a primeira ocupa a largura toda.
+  const width = (row: ReturnType<typeof rows.nth>) =>
+    row.locator('div.h-2 > div').evaluate((el) => (el as HTMLElement).style.width);
+  expect(await width(rows.first())).toBe('100%');
+  expect(await width(rows.last())).toMatch(/^8\.3/);
+});
+
+test('o gráfico acompanha inclusões e exclusões', async ({ page }) => {
+  await openApp(page, 'inicio', { games: [game('a', 'Alpha', 'PC'), game('b', 'Beta', 'Game Boy')] });
+  const summary = page.getByTestId('resumo-plataformas');
+  await expect(summary).toHaveText('2 jogos · 2 plataformas');
+  await page.evaluate(() =>
+    (window as unknown as { MOCK_REMOTE_EDIT: (fn: (g: unknown[]) => unknown[]) => void }).MOCK_REMOTE_EDIT((list) =>
+      list.filter((g) => (g as { id: string }).id !== 'b'),
+    ),
+  );
+  await backToTab(page);
+  await expect(summary).toHaveText('1 jogo · 1 plataforma');
+});
+
+test('clicar numa plataforma abre a coleção filtrada', async ({ page }) => {
+  await openApp(page, 'inicio', { games: GAMES });
+  await page.getByRole('button', { name: /^Ver PC na coleção/ }).click();
+  await expect(page).toHaveURL(/#colecao$/);
+  await expect(page.getByRole('combobox', { name: 'Plataforma' })).toHaveValue('PC');
+  expect(await cardTitles(page)).toHaveLength(2);
 });
 
 test('coleção vazia mostra os convites para começar', async ({ page }) => {

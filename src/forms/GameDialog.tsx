@@ -1,6 +1,7 @@
 // Formulário de jogo: cadastro (começa pela pesquisa na IGDB) e edição. Grava ao enviar; se a gravação falhar,
 // a janela continua aberta com o que foi digitado, para tentar de novo.
 import { type FormEvent, useEffect, useId, useRef, useState } from 'react';
+import { PlatformTag } from '@/components/PlatformTag';
 import { useCanEdit, useCollection, useCollectionStore } from '@/data/useCollection';
 import { todayLocal } from '@/lib/format';
 import { canRate } from '@/lib/model';
@@ -130,6 +131,7 @@ export function GameDialog({
             .
           </span>
         </h2>
+        {values.platform && <PlatformTag platform={values.platform} className="min-w-0" />}
         <button
           type="button"
           onClick={onClose}

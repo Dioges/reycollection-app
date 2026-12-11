@@ -5,7 +5,6 @@ import { ThemeToggle } from '@/app/ThemeToggle';
 import { BarList } from '@/components/Charts';
 import { GameCover } from '@/components/GameCover';
 import { AddButton, PageHeader } from '@/components/PageHeader';
-import { PlatformDot } from '@/components/PlatformDot';
 import { Skeleton, Skeletons } from '@/components/Skeleton';
 import { loadingShape } from '@/data/loadingShape';
 import { useCollection } from '@/data/useCollection';
@@ -16,7 +15,7 @@ import { money, plural } from '@/lib/format';
 import { BuyButton } from './BuyButton';
 import { JogandoAgora, PlayingSkeleton } from './JogandoAgora';
 
-const MAX_PLATFORMS = 6;
+const MANY_PLATFORMS = 8; // acima disto, no computador, as barras se dividem em duas colunas
 const LINK = 'shrink-0 py-2.5 text-[13px] text-muted hover:text-ink md:py-0';
 
 function Stat({
@@ -81,7 +80,7 @@ const Empty = ({ hidden = false, children }: { hidden?: boolean; children: React
   <p className={`text-sm text-muted ${hidden ? 'invisible' : ''}`}>{children}</p>
 );
 
-export function Inicio() {
+export function Inicio({ onPickPlatform }: { onPickPlatform: (platform: string) => void }) {
   const { games, account, status } = useCollection();
   const actions = useGameActions();
   const [now] = useState(() => new Date()); // a hora da saudação é lida ao abrir a tela, não a cada render
@@ -91,7 +90,7 @@ export function Inicio() {
     .slice(0, 3);
   const firstName = account && !account.anonymous ? account.name.split(/\s+/)[0] : '';
   const percent = Math.round(o.finishedShare * 100);
-  const platforms = o.platforms.slice(0, MAX_PLATFORMS);
+  const platforms = o.platforms; // todas: a lista não corta ninguém
   const loading = status === 'connecting';
   const expected = loadingShape(); // o que havia na última visita: decide onde vão os blocos de carregamento
 
@@ -193,18 +192,27 @@ export function Inicio() {
               <Skeletons count={4} className="h-8 rounded-md" />
             </div>
           ) : platforms.length ? (
-            <BarList
-              label="Jogos por plataforma"
-              max={o.total}
-              before={(item) => <PlatformDot platform={item.key} />}
-              items={platforms.map((p) => ({
-                key: p.platform,
-                label: p.platform,
-                value: p.count,
-                valueText: plural(p.count, 'jogo', 'jogos'),
-                note: `${Math.round(p.share * 100)}%`,
-              }))}
-            />
+            <>
+              <p data-testid="resumo-plataformas" className="mb-3 text-xs text-muted">
+                {plural(o.total, 'jogo', 'jogos')} · {plural(platforms.length, 'plataforma', 'plataformas')}
+              </p>
+              <BarList
+                label="Jogos por plataforma"
+                columns={platforms.length > MANY_PLATFORMS}
+                max={platforms[0].count}
+                onSelect={(item) => onPickPlatform(item.key)}
+                selectLabel={(item) => `Ver ${item.label} na coleção, ${item.valueText}`}
+                items={platforms.map((p) => ({
+                  key: p.platform,
+                  label: p.platform,
+                  platform: p.platform,
+                  detail: `${p.platform}: ${plural(p.count, 'jogo', 'jogos')}`,
+                  value: p.count,
+                  valueText: plural(p.count, 'jogo', 'jogos'),
+                  note: `${Math.round(p.share * 100)}%`,
+                }))}
+              />
+            </>
           ) : (
             <Empty hidden={loading}>Sua coleção ainda não tem jogos.</Empty>
           )}

@@ -8,7 +8,7 @@ import {
   visibleGames,
 } from './collection';
 import { normalizeGame } from './model';
-import type { Game } from './types';
+import { type Game, STATUSES } from './types';
 
 const game = (id: string, title: string, extra: Partial<Game> = {}) =>
   normalizeGame({ id, title, platform: 'PC', status: 'Quero jogar', addedAt: 1, updatedAt: 1, ...extra })!;
@@ -75,6 +75,20 @@ describe('overview', () => {
       { platform: 'Game Boy', count: 1, share: 0.25 },
       { platform: 'Xbox', count: 1, share: 0.25 },
     ]);
+  });
+
+  it('conta todas as plataformas, físicas e digitais, de qualquer status: a soma fecha com o total', () => {
+    const platforms = Array.from({ length: 14 }, (_, i) => `Plataforma ${i}`);
+    const list = platforms.flatMap((platform, i) =>
+      Array.from({ length: i + 1 }, (_, n) =>
+        game(`${i}-${n}`, `Jogo ${i}-${n}`, { platform, digital: n % 2 === 0, status: STATUSES[n % STATUSES.length] }),
+      ),
+    );
+    const o = overview(list);
+    expect(o.platforms).toHaveLength(14);
+    expect(o.platforms.reduce((sum, p) => sum + p.count, 0)).toBe(o.total);
+    expect(o.platforms.reduce((sum, p) => sum + p.share, 0)).toBeCloseTo(1);
+    expect(o.platforms[0]).toMatchObject({ platform: 'Plataforma 13', count: 14 }); // ordem decrescente
   });
 
   it('coleção vazia não divide por zero', () => {

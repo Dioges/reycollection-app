@@ -90,6 +90,19 @@ A store não depende do React: os testes (`collectionStore.test.ts`) usam um Sup
   formato, então voltar ao código anterior (`git revert` ou o deploy anterior na Vercel) funciona sem apagar dados;
   o app anterior só baixa de novo as capas de que precisar.
 
+## Cores das plataformas
+
+- Fonte única: `src/lib/platformColors.ts`. Cada plataforma tem uma cor-âncora (`ANCHORS`, pelo nome canônico de
+  `PLATFORM_GROUPS`); sem âncora vale a neutra (`OTHER`). As variantes dos temas claro e escuro (barra e ponto 3:1,
+  tag 4,5:1 contra o cartão) saem dela por conta, e `platformColors.test.ts` confere o contraste, a cobertura da
+  lista e a distância para o verde de "Finalizado" e o âmbar do app. Plataforma nova: uma linha em `ANCHORS`.
+- Na tela: `platformStyle()` põe as variáveis `--pl-*` no elemento e as classes `plat-bar`/`plat-tag`
+  (`index.css`) escolhem a do tema. Ponto (`PlatformDot`), etiqueta (`PlatformTag`: detalhes, lista e formulário) e
+  barras (`BarList`) usam a mesma função.
+- Gráfico "Por plataforma" (Início): mostra todas as plataformas dos jogos possuídos (desejos ficam fora, como no
+  "Total de jogos"), em ordem decrescente, com a barra proporcional à maior e o percentual sobre o total. Clicar abre
+  a Coleção filtrada. O corte antigo em 6 plataformas era a causa de a soma não bater com a coleção.
+
 ## Edge Function e banco (`supabase/`)
 
 A pasta veio do repositório antigo **com o histórico** (`git subtree`), então `git log` mostra os commits dela. A partir

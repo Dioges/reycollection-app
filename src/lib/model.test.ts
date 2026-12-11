@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'vitest';
 import { initials, joinWithinLimit, shortTitle, slug, todayLocal } from './format';
-import { canonicalPlatform, formPlatformGroups, platformChoice, platformFamily, platformType } from './platforms';
+import { canonicalPlatform, formPlatformGroups, platformChoice, platformType } from './platforms';
 import { platformIcon } from './icons';
 import {
   applyLocalChanges,
@@ -241,31 +241,6 @@ test('platformType classifica o aparelho para escolher o ícone', () => {
     '': 'outro',
   };
   for (const [platform, type] of Object.entries(cases)) assert.equal(platformType(platform), type, platform);
-});
-
-test('platformFamily escolhe a cor da faixa do cartão', () => {
-  const cases = {
-    'Nintendo Switch 2': 'nintendo',
-    'Game Boy': 'nintendo',
-    'Super Nintendo Entertainment System': 'nintendo',
-    'Wii U': 'nintendo',
-    'Nintendo 3DS': 'nintendo',
-    'PlayStation 5': 'playstation',
-    'Sony PlayStation': 'playstation',
-    'PlayStation Vita': 'playstation',
-    'PlayStation Portable': 'playstation',
-    'Xbox 360': 'xbox',
-    'Xbox Series X|S': 'xbox',
-    'Mega Drive/Genesis': 'sega',
-    Dreamcast: 'sega',
-    'Sega Game Gear': 'sega',
-    PC: 'pc',
-    Mac: 'pc',
-    'TurboGrafx-16/PC Engine': 'outro',
-    'Neo Geo': 'outro',
-    Outro: 'outro',
-  };
-  for (const [platform, family] of Object.entries(cases)) assert.equal(platformFamily(platform), family, platform);
 });
 
 test('platformIcon gera um SVG decorativo para qualquer plataforma', () => {

@@ -100,6 +100,7 @@ export function Numeros() {
   const bars: ChartItem[] = platforms.slice(0, platforms.length > MAX_BARS ? MAX_BARS - 1 : MAX_BARS).map((g) => ({
     key: g.key,
     label: g.key,
+    platform: g.key,
     value: g.total,
     valueText: money(g.total),
     detail: `${g.key}: ${money(g.total)} · ${games(g)}`,

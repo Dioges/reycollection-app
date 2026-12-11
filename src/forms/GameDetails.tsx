@@ -2,7 +2,7 @@
 // edição não abre offline). Mesma janela e mesma capa do formulário, sem campos nem botões de alteração.
 import { useId, useRef } from 'react';
 import { GameCover } from '@/components/GameCover';
-import { PlatformDot } from '@/components/PlatformDot';
+import { PlatformTag } from '@/components/PlatformTag';
 import { brDate, money } from '@/lib/format';
 import type { Game } from '@/lib/types';
 import { Modal } from './Modal';
@@ -32,10 +32,7 @@ export function GameDetails({ game, onClose }: { game: Game; onClose: () => void
             <h2 id={titleId} className="mt-1 font-display text-lg leading-tight font-extrabold">
               {game.title}
             </h2>
-            <p className="mt-1 flex items-center gap-1.5 text-[13px] text-muted">
-              <PlatformDot platform={game.platform} />
-              {game.platform}
-            </p>
+            <PlatformTag platform={game.platform} className="mt-1.5" />
           </div>
         </div>
         <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">

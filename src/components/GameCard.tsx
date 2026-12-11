@@ -5,8 +5,7 @@ import type { Game } from '@/lib/types';
 import { GameCover } from './GameCover';
 import { Icon } from './Icon';
 import { PlatformDot } from './PlatformDot';
-
-const media = (g: Game) => (g.digital ? ' · Digital' : '');
+import { PlatformTag } from './PlatformTag';
 
 function DigitalTag() {
   return <span className="shrink-0 rounded bg-line px-1.5 text-[11px] font-medium text-ink">Digital</span>;
@@ -97,11 +96,11 @@ export function GameCard({
             {game.title}
           </h3>
           <p className="mt-0.5 flex items-center gap-1.5 text-xs text-muted">
-            <PlatformDot platform={game.platform} />
+            <PlatformTag platform={game.platform} className="shrink-0" />
             <span className="truncate">
-              {game.platform}
-              {media(game)}
-              {game.genre && ` · ${game.genre}`}
+              {game.digital && 'Digital'}
+              {game.digital && game.genre && ' · '}
+              {game.genre}
             </span>
           </p>
         </div>
