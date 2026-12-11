@@ -38,10 +38,10 @@ export function Desejos() {
                 <button
                   type="button"
                   onClick={() => actions.edit(g)}
-                  aria-label={`Editar desejo: ${g.title}`}
+                  aria-label={actions.label(g)}
                   className="absolute inset-0 z-[1] rounded-2xl focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-accent-ink"
                 />
-                <GameCover game={g} sizes="96px" className="w-20 shrink-0 rounded-[10px] md:w-24" />
+                <GameCover game={g} className="w-20 shrink-0 rounded-[10px] md:w-24" />
                 <div className="flex min-w-0 flex-col gap-1">
                   <h3 className="font-bold md:text-base">{g.title}</h3>
                   <p className="flex items-center gap-1.5 text-[13px] text-muted">

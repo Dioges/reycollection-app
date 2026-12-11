@@ -3,14 +3,15 @@
 import { type ReactNode, Suspense, useEffect } from 'react';
 import { Icon } from '@/components/Icon';
 import { BRAND } from '@/lib/brand';
-import { useCollection } from '@/data/useCollection';
 import { useGameActions } from '@/forms/gameActions';
 import { BottomTabs } from './BottomTabs';
+import { ConnectionStatus } from './ConnectionStatus';
 import { idleLazy } from './idleLazy';
 import { MovedBanner } from './MovedBanner';
 import { NavRail } from './NavRail';
 import { closePanel, usePanel } from './panels';
 import { VIEW_INFO, type View } from './routes';
+import { useCoverSync } from '@/covers/useCoversStatus';
 import { useServiceWorker } from './serviceWorker';
 import { Toast } from './Toast';
 
@@ -19,9 +20,9 @@ const AccountDialog = idleLazy(() => import('@/account/AccountDialog').then((m) 
 const CoversDialog = idleLazy(() => import('@/covers/CoversDialog').then((m) => m.CoversDialog));
 
 export function AppShell({ view, children }: { view: View; children: ReactNode }) {
-  const { saveStatus } = useCollection();
   const actions = useGameActions();
   const panel = usePanel();
+  useCoverSync(); // completa o cache de capas para a coleção abrir sem internet
   useServiceWorker(); // guarda o app para abrir sem internet e avisa quando há versão nova
   const addLabel = view === 'wishlist' ? 'Adicionar desejo' : 'Adicionar jogo';
 
@@ -51,24 +52,24 @@ export function AppShell({ view, children }: { view: View; children: ReactNode }
         className="mx-auto w-full max-w-[1240px] px-4 pt-5 pb-28 outline-none md:px-10 md:pt-9 md:pb-10"
       >
         {children}
-        <p data-testid="estado-salvamento" className="mt-12 text-xs text-muted">
-          {saveStatus}
-        </p>
+        <ConnectionStatus />
       </main>
       {/* Botão + do celular: fica acima das abas, ao alcance do polegar. No computador, cada tela tem o seu. */}
-      <button
-        type="button"
-        aria-label={addLabel}
-        onClick={() => actions.add(view === 'wishlist')}
-        className="fixed right-4 bottom-[calc(72px+env(safe-area-inset-bottom))] z-30 grid size-14 place-items-center rounded-[18px] bg-action text-accent dark:text-on-action shadow-[0_10px_24px_rgba(17,21,28,.35)] group-has-[[data-selecao]]/app:hidden md:hidden"
-      >
-        <Icon name="mais" className="size-7" />
-      </button>
+      {actions.canEdit && (
+        <button
+          type="button"
+          aria-label={addLabel}
+          onClick={() => actions.add(view === 'wishlist')}
+          className="fixed right-4 bottom-[calc(72px+env(safe-area-inset-bottom))] z-30 grid size-14 place-items-center rounded-[18px] bg-action text-accent dark:text-on-action shadow-[0_10px_24px_rgba(17,21,28,.35)] group-has-[[data-selecao]]/app:hidden md:hidden"
+        >
+          <Icon name="mais" className="size-7" />
+        </button>
+      )}
       <BottomTabs view={view} />
       <Toast />
       <Suspense>
         {panel === 'conta' && <AccountDialog onClose={closePanel} />}
-        {panel === 'capas' && <CoversDialog onClose={closePanel} />}
+        {panel === 'capas' && actions.canEdit && <CoversDialog onClose={closePanel} />}
       </Suspense>
     </div>
   );

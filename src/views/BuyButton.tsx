@@ -1,7 +1,9 @@
 // "Comprei!": abre o registro da compra de um desejo. O nome acessível diz qual jogo, porque a lista tem vários.
+import { useCanEdit } from '@/data/useCollection';
 import type { Game } from '@/lib/types';
 
 export function BuyButton({ game, onBuy }: { game: Game; onBuy: (game: Game) => void }) {
+  if (!useCanEdit()) return null; // sem conexão a lista é só para consulta
   return (
     <button
       type="button"

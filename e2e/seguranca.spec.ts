@@ -30,7 +30,7 @@ test('o app funciona com a política de segurança do site, sem nenhum bloqueio'
 
   for (const name of ['Coleção', 'Desejos', 'Números', 'Início']) {
     await mainNav(page).getByRole('link', { name }).click();
-    await expect(page.getByTestId('estado-salvamento')).toHaveText(/sincronizada/);
+    await expect(page.getByTestId('estado-salvamento')).toContainText('Coleção online e atualizada');
   }
   await page.getByRole('button', { name: 'Adicionar jogo' }).first().click();
   await expect(dialog(page)).toBeVisible();

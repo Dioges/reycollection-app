@@ -1,10 +1,10 @@
 // Testes da store da coleção com um Supabase falso (fakeSupabase.test-util.ts). Cada teste é uma situação
 // que o app atual já trata em js/db.js: a store nova precisa se comportar igual.
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { normalizeGame } from '@/lib/model';
 import type { Game } from '@/lib/types';
 import { STORAGE_KEYS } from './config';
-import { accountFromUser, CollectionStore, databaseError, OFFLINE_MESSAGE } from './collectionStore';
+import { accountFromUser, CollectionStore, databaseError, isNetworkError, OFFLINE_MESSAGE } from './collectionStore';
 import { createFakeSupabase, fakeUser } from './fakeSupabase.test-util';
 import { memoryStorage, readOfflineCopy } from './storage';
 
@@ -37,7 +37,8 @@ function setup({
     now: () => (clock += 1000),
     reloadDelay: 0,
   });
-  return { fake, store, reload, local, sessionStore };
+  const advance = (ms: number) => (clock += ms);
+  return { fake, store, reload, local, sessionStore, advance };
 }
 
 const ids = (list: unknown) => (list as { id: string }[]).map((g) => g.id);
@@ -50,7 +51,7 @@ describe('início', () => {
     expect(store.getSnapshot()).toMatchObject({
       status: 'online',
       games: [],
-      saveStatus: '● Coleção sincronizada com o banco',
+      sync: 'ok',
     });
     expect(store.getSnapshot().account).toMatchObject({ anonymous: true, name: 'Salvar coleção', initial: 'R' });
     expect(fake.state.rows.size).toBe(0);
@@ -107,7 +108,7 @@ describe('início', () => {
     expect(snap.status).toBe('offline');
     expect(ids(snap.games)).toEqual(['a']);
     expect(snap.offlineSavedAt).toBe(5);
-    expect(snap.saveStatus).toMatch(/^Sem conexão: cópia de/);
+    expect(snap.sync).toBe('pending');
 
     // Alterar é bloqueado, com aviso, e nada muda.
     expect(await store.commit((games) => [game('b'), ...games], { changed: ['b'] })).toBe(false);
@@ -120,7 +121,7 @@ describe('início', () => {
     fake.state.offline = true;
     await store.start();
     expect(store.getSnapshot()).toMatchObject({ status: 'unavailable', games: [] });
-    expect(store.getSnapshot().saveStatus).toContain('Failed to fetch');
+    expect(store.getSnapshot().syncError).toContain('Failed to fetch');
   });
 });
 
@@ -135,7 +136,7 @@ describe('gravação', () => {
     expect(await saving).toBe(true);
     expect(ids(fake.state.rows.get('user-1')?.games)).toEqual(['b', 'a']);
     expect(ids(readOfflineCopy(local)?.games)).toEqual(['b', 'a']);
-    expect(store.getSnapshot().saveStatus).toBe('● Coleção salva no banco');
+    expect(store.getSnapshot().sync).toBe('ok');
     expect(seen.length).toBeGreaterThan(0);
   });
 
@@ -178,7 +179,10 @@ describe('gravação', () => {
     fake.state.failWrites = { code: '23514', message: 'check constraint' };
     expect(await store.commit((games) => [game('b'), ...games], { changed: ['b'] })).toBe(false);
     expect(ids(store.getSnapshot().games)).toEqual(['a']);
-    expect(store.getSnapshot().saveStatus).toBe('Falha ao salvar: A coleção passou do limite permitido (5.000 jogos).');
+    expect(store.getSnapshot()).toMatchObject({
+      sync: 'failed',
+      syncError: 'Falha ao salvar: A coleção passou do limite permitido (5.000 jogos).',
+    });
 
     // A próxima gravação não leva a alteração que falhou.
     fake.state.failWrites = null;
@@ -358,5 +362,94 @@ describe('textos', () => {
       name: 'ana@x.com',
       initial: 'A',
     });
+  });
+});
+
+describe('conexão durante o uso', () => {
+  afterEach(() => vi.useRealTimers());
+
+  async function online() {
+    vi.useFakeTimers(); // as novas tentativas automáticas ficam paradas: o teste chama checkConnection
+    const ctx = setup({ rowGames: [game('a')] });
+    await ctx.store.start();
+    return ctx;
+  }
+
+  it('a internet cai no meio do uso: só vira offline na segunda falha, sem recarregar', async () => {
+    const { store, fake, reload, advance } = await online();
+    fake.state.offline = true;
+    await store.checkConnection();
+    expect(store.getSnapshot().status).toBe('online'); // uma falha só pode ser instabilidade
+    advance(5000);
+    await store.checkConnection();
+    expect(store.getSnapshot()).toMatchObject({ status: 'offline', sync: 'pending' });
+    expect(ids(store.getSnapshot().games)).toEqual(['a']); // a coleção continua na tela
+    expect(await store.commit((games) => [game('b'), ...games], { changed: ['b'] })).toBe(false);
+    expect(store.getSnapshot().notice?.text).toBe(OFFLINE_MESSAGE);
+    expect(reload).not.toHaveBeenCalled();
+  });
+
+  it('uma falha seguida de sucesso não muda o estado (conexão instável)', async () => {
+    const { store, fake } = await online();
+    fake.state.offline = true;
+    await store.checkConnection();
+    fake.state.offline = false;
+    await store.checkConnection();
+    fake.state.offline = true;
+    await store.checkConnection(); // a contagem recomeçou: ainda é a primeira falha
+    expect(store.getSnapshot().status).toBe('online');
+  });
+
+  it('a conexão volta: relê a coleção, libera as alterações e não recarrega a página', async () => {
+    const { store, fake, reload, advance } = await online();
+    fake.state.offline = true;
+    await store.checkConnection();
+    advance(5000);
+    await store.checkConnection();
+    fake.writeFromOtherDevice('user-1', [game('a'), game('z')]);
+    fake.state.offline = false;
+    await store.checkConnection();
+    expect(store.getSnapshot()).toMatchObject({ status: 'online', sync: 'ok' });
+    expect(ids(store.getSnapshot().games)).toEqual(['a', 'z']);
+    expect(await store.commit((games) => [game('b'), ...games], { changed: ['b'] })).toBe(true);
+    expect(reload).not.toHaveBeenCalled();
+  });
+
+  it('abriu sem internet: quando ela volta, conecta sozinho e troca a cópia pela coleção do banco', async () => {
+    vi.useFakeTimers();
+    const local = memoryStorage();
+    local.setItem(STORAGE_KEYS.offline, JSON.stringify({ userId: 'user-1', games: [game('old')], savedAt: 5 }));
+    const { store, fake, reload } = setup({ rowGames: [game('new')], local });
+    fake.state.offline = true;
+    await store.start();
+    expect(store.getSnapshot().status).toBe('offline');
+    fake.state.offline = false;
+    await store.checkConnection();
+    expect(store.getSnapshot()).toMatchObject({ status: 'online', sync: 'ok', offlineSavedAt: null });
+    expect(ids(store.getSnapshot().games)).toEqual(['new']);
+    expect(reload).not.toHaveBeenCalled();
+  });
+
+  it('falha de rede ao salvar: desfaz, avisa como pendente e confere a conexão', async () => {
+    const { store, fake } = await online();
+    fake.state.offline = true;
+    expect(await store.commit((games) => [game('b'), ...games], { changed: ['b'] })).toBe(false);
+    expect(ids(store.getSnapshot().games)).toEqual(['a']);
+    expect(store.getSnapshot().sync).toBe('pending');
+  });
+
+  it('recusa do banco (não é rede) não derruba a conexão', async () => {
+    const { store, fake } = await online();
+    fake.state.failWrites = { code: '23514', message: 'limite' };
+    expect(await store.commit((games) => [game('b'), ...games], { changed: ['b'] })).toBe(false);
+    await store.checkConnection();
+    expect(store.getSnapshot()).toMatchObject({ status: 'online', sync: 'failed' });
+  });
+
+  it('isNetworkError separa rede de erro do banco', () => {
+    expect(isNetworkError({ message: 'TypeError: Failed to fetch' })).toBe(true);
+    expect(isNetworkError({ name: 'AuthRetryableFetchError', message: 'x' })).toBe(true);
+    expect(isNetworkError({ code: '23514', message: 'limite' })).toBe(false);
+    expect(isNetworkError({ message: 'permission denied' })).toBe(false);
   });
 });

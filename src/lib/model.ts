@@ -23,8 +23,9 @@ export const palettes: readonly (readonly [string, string, string])[] = [
 const IMAGE_ID = /^[a-zA-Z0-9]+$/;
 // "value is string": se der true, o TypeScript passa a tratar o valor como texto (um type guard).
 export const isImageId = (value: unknown): value is string => IMAGE_ID.test(String(value ?? ''));
-// Endereço de uma capa da IGDB. t_cover_big_2x (528×748) fica nítida no cartão em telas de alta densidade;
-// t_cover_small (90×128) serve para miniaturas.
+// Endereço de uma capa da IGDB. O app inteiro (cartões, detalhes e edição) usa o tamanho padrão, t_cover_big_2x
+// (528×748, nítido em telas de alta densidade): assim há uma cópia só de cada capa no cache offline
+// (src/covers/coverCache.ts). t_cover_small e outros só servem para miniaturas de resultados de pesquisa.
 export const coverUrl = (imageId: string, size = 't_cover_big_2x') =>
   `https://images.igdb.com/igdb/image/upload/${size}/${imageId}.jpg`;
 

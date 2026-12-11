@@ -63,7 +63,9 @@ export function Colecao({ filters, onFiltersChange, layout, onLayoutChange, focu
   const [panelOpen, setPanelOpen] = useState(false);
   const panelId = useId();
   // Modo de seleção em lote: null = desligado; senão, os ids marcados. Sair da tela desliga (o estado é daqui).
-  const [selection, setSelection] = useState<Set<string> | null>(null);
+  const [picked, setSelection] = useState<Set<string> | null>(null);
+  // Sem conexão a seleção (edição em lote) não existe: a marcação que sobrou some junto.
+  const selection = actions.canEdit ? picked : null;
   const selecting = selection !== null;
 
   // Esc sai da seleção, mas não quando o Esc é para fechar uma janela aberta.
@@ -197,17 +199,19 @@ export function Colecao({ filters, onFiltersChange, layout, onLayoutChange, focu
         </button>
 
         <div className="ml-auto flex items-center gap-2">
-          <button
-            type="button"
-            aria-label="Selecionar jogos"
-            title="Selecionar jogos para trocar a plataforma"
-            aria-pressed={selecting}
-            disabled={!summary.total}
-            onClick={() => setSelection(selecting ? null : new Set())}
-            className="grid size-11 place-items-center rounded-[10px] border border-field bg-surface text-ink disabled:opacity-50 aria-pressed:border-action aria-pressed:bg-action aria-pressed:text-accent dark:aria-pressed:text-on-action md:size-[38px]"
-          >
-            <Icon name="selecionar" className="size-[18px]" />
-          </button>
+          {actions.canEdit && (
+            <button
+              type="button"
+              aria-label="Selecionar jogos"
+              title="Selecionar jogos para trocar a plataforma"
+              aria-pressed={selecting}
+              disabled={!summary.total}
+              onClick={() => setSelection(selecting ? null : new Set())}
+              className="grid size-11 place-items-center rounded-[10px] border border-field bg-surface text-ink disabled:opacity-50 aria-pressed:border-action aria-pressed:bg-action aria-pressed:text-accent dark:aria-pressed:text-on-action md:size-[38px]"
+            >
+              <Icon name="selecionar" className="size-[18px]" />
+            </button>
+          )}
           {sortSelect('hidden md:block')}
           {(['grade', 'lista'] as const).map((value) => (
             <button

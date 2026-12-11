@@ -1,7 +1,7 @@
 // Formulário de jogo: cadastro (começa pela pesquisa na IGDB) e edição. Grava ao enviar; se a gravação falhar,
 // a janela continua aberta com o que foi digitado, para tentar de novo.
 import { type FormEvent, useEffect, useId, useRef, useState } from 'react';
-import { useCollection, useCollectionStore } from '@/data/useCollection';
+import { useCanEdit, useCollection, useCollectionStore } from '@/data/useCollection';
 import { todayLocal } from '@/lib/format';
 import { canRate } from '@/lib/model';
 import { type Game, STATUSES } from '@/lib/types';
@@ -42,6 +42,10 @@ export function GameDialog({
 }) {
   const store = useCollectionStore();
   const { games } = useCollection();
+  const canEdit = useCanEdit();
+  // O jogo no cadastro ganha o id no primeiro envio e o mantém nos seguintes: se a conexão cair no meio da
+  // gravação, o reenvio não cria um segundo jogo (a gravação pode ter chegado ao banco mesmo sem resposta).
+  const newId = useRef<string | null>(null);
   const today = todayLocal();
   const titleId = useId();
   const [step, setStep] = useState<'busca' | 'campos'>(mode === 'add' ? 'busca' : 'campos');
@@ -71,6 +75,9 @@ export function GameDialog({
   const built = buildGame(values, cover, game, 0, () => 0); // só para comparar; o de verdade é montado ao salvar
   const key = duplicateKey(built);
   const warning = confirmed?.key === key ? confirmed.text : '';
+  // Jogo alterado em outro dispositivo enquanto o formulário estava aberto (a coleção foi relida ao reconectar).
+  const current = game && games.find((g) => g.id === game.id);
+  const changedElsewhere = Boolean(current && current.updatedAt !== game.updatedAt);
   const heading = mode === 'edit' ? (game?.wishlist ? 'Editar desejo' : 'Editar jogo') : 'Adicionar jogo';
   const submitLabel = warning
     ? mode === 'add'
@@ -93,7 +100,8 @@ export function GameDialog({
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const next = buildGame(values, cover, game, Date.now());
+    const built = buildGame(values, cover, game, Date.now());
+    const next = game ? built : { ...built, id: (newId.current ??= built.id) };
     const duplicate = duplicateOf(games, next, game);
     // Primeiro envio com um repetido: só avisa. Enviar de novo sem mudar título, plataforma e mídia confirma.
     if (duplicate && confirmed?.key !== duplicateKey(next)) {
@@ -101,9 +109,10 @@ export function GameDialog({
       return;
     }
     setSaving(true);
-    const ok = await store.commit((list) => (game ? list.map((g) => (g.id === game.id ? next : g)) : [next, ...list]), {
-      changed: [next.id],
-    });
+    const ok = await store.commit(
+      (list) => (list.some((g) => g.id === next.id) ? list.map((g) => (g.id === next.id ? next : g)) : [next, ...list]),
+      { changed: [next.id] },
+    );
     setSaving(false);
     if (!ok) return;
     onClose();
@@ -130,6 +139,25 @@ export function GameDialog({
           ×
         </button>
       </div>
+
+      {!canEdit && (
+        <div
+          role="alert"
+          className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-accent bg-accent/15 px-5 py-3 text-sm md:px-6"
+        >
+          <p className="min-w-0 flex-1">
+            Sem conexão: o que você preencheu continua aqui, mas só dá para salvar quando a internet voltar.
+          </p>
+          <button type="button" onClick={onClose} className={BUTTON}>
+            Fechar sem salvar
+          </button>
+        </div>
+      )}
+      {canEdit && changedElsewhere && (
+        <p role="status" className="border-b border-accent bg-accent/15 px-5 py-3 text-sm md:px-6">
+          Este jogo foi alterado em outro dispositivo. Se salvar, o que está aqui substitui essa alteração.
+        </p>
+      )}
 
       {step === 'busca' ? (
         <div className="p-5 md:p-6">
@@ -320,7 +348,11 @@ export function GameDialog({
             <button type="button" onClick={onClose} className={`${BUTTON} ml-auto max-md:hidden`}>
               Cancelar
             </button>
-            <button type="submit" disabled={saving} className={`${BUTTON_PRIMARY} max-md:ml-auto max-md:flex-1`}>
+            <button
+              type="submit"
+              disabled={saving || !canEdit}
+              className={`${BUTTON_PRIMARY} max-md:ml-auto max-md:flex-1`}
+            >
               {submitLabel}
             </button>
           </div>

@@ -38,7 +38,7 @@ describe('App', () => {
     expect(html).toContain('Sua coleção hoje.');
     expect(html).toMatch(/Total de jogos<\/p><p[^>]*>1<\/p>/); // o desejo não conta na coleção
     expect(html).toContain('Okami'); // ...mas aparece no radar
-    expect(html).toContain('Coleção sincronizada com o banco');
+    expect(html).toContain('Coleção online e atualizada');
     expect(html.match(/aria-label="Principal"/g)).toHaveLength(2); // barra de ícones e abas do celular
   });
 });

@@ -2,7 +2,7 @@
 // No celular, sobe de baixo como uma folha, perto do polegar.
 import { type FormEvent, useId, useRef, useState } from 'react';
 import { GameCover } from '@/components/GameCover';
-import { useCollectionStore } from '@/data/useCollection';
+import { useCanEdit, useCollectionStore } from '@/data/useCollection';
 import { todayLocal } from '@/lib/format';
 import type { Game } from '@/lib/types';
 import { buildGame, initialCover, initialValues } from './gameForm';
@@ -12,6 +12,7 @@ import { BUTTON, BUTTON_PRIMARY, INPUT, LABEL } from './styles';
 
 export function PurchaseDialog({ game, onClose }: { game: Game; onClose: () => void }) {
   const store = useCollectionStore();
+  const canEdit = useCanEdit();
   const titleId = useId();
   const today = todayLocal();
   const [values, setValues] = useState(() => initialValues(game, 'buy', today));
@@ -33,7 +34,7 @@ export function PurchaseDialog({ game, onClose }: { game: Game; onClose: () => v
     <Modal labelledBy={titleId} onClose={onClose} initialFocus={priceRef} variant="folha">
       <form onSubmit={submit} className="flex flex-col gap-4 p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] md:p-6">
         <div className="flex gap-4">
-          <GameCover game={game} sizes="64px" className="w-16 shrink-0 rounded-lg" />
+          <GameCover game={game} className="w-16 shrink-0 rounded-lg" />
           <div className="min-w-0">
             <p className="text-[11px] font-bold tracking-[0.12em] text-accent-ink">REGISTRAR COMPRA</p>
             <h2 id={titleId} className="mt-1 font-display text-lg leading-tight font-extrabold">
@@ -42,6 +43,11 @@ export function PurchaseDialog({ game, onClose }: { game: Game; onClose: () => v
             <p className="text-[13px] text-muted">{game.platform}</p>
           </div>
         </div>
+        {!canEdit && (
+          <p role="alert" className="rounded-[10px] border border-accent bg-accent/15 px-3 py-2.5 text-sm">
+            Sem conexão: o registro da compra só pode ser salvo quando a internet voltar.
+          </p>
+        )}
         <div className="grid grid-cols-2 gap-3">
           <label className={LABEL}>
             Data da compra
@@ -76,7 +82,7 @@ export function PurchaseDialog({ game, onClose }: { game: Game; onClose: () => v
           <button type="button" onClick={onClose} className={`${BUTTON} flex-1 md:ml-auto md:flex-none`}>
             Cancelar
           </button>
-          <button type="submit" disabled={saving} className={`${BUTTON_PRIMARY} flex-1 md:flex-none`}>
+          <button type="submit" disabled={saving || !canEdit} className={`${BUTTON_PRIMARY} flex-1 md:flex-none`}>
             Mover para a coleção
           </button>
         </div>

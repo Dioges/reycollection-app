@@ -78,7 +78,7 @@ test('fontes servidas pelo próprio app, sem pedidos a outros sites', async ({ p
 
 test('sem conexão com o banco, a linha de estado avisa', async ({ page }) => {
   await openApp(page, 'inicio', { offline: true });
-  await expect(page.getByTestId('estado-salvamento')).toHaveText(/indisponível/);
+  await expect(page.getByTestId('estado-salvamento')).toContainText('Sem conexão e sem cópia local');
 });
 
 test('o primeiro Tab leva ao atalho para o conteúdo', async ({ page }) => {

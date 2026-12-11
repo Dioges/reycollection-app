@@ -51,7 +51,7 @@ export async function openApp(page: Page, view = 'inicio', { games, offline, use
   // Depois das opções: o simulado lê MOCK_GAMES assim que carrega (os scripts rodam na ordem de registro).
   await page.addInitScript({ path: MOCK });
   await page.goto(`/#${view}`);
-  if (!offline) await expect(page.getByTestId('estado-salvamento')).toHaveText(/sincronizada/);
+  if (!offline) await expect(page.getByTestId('estado-salvamento')).toContainText('Coleção online e atualizada');
 }
 
 // A navegação principal visível (a barra de ícones no computador, as abas no celular).

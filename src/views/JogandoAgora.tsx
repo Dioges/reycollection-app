@@ -106,7 +106,7 @@ function PlayingGame({ game, heading }: { game: Game; heading?: ReactNode }) {
     <div className="grid min-w-0 flex-1 grid-cols-[6rem_1fr] gap-x-4 gap-y-3 md:grid-cols-[132px_1fr] md:gap-x-7">
       <GameCover
         game={game}
-        sizes="(max-width: 767px) 96px, 132px"
+
         className="w-24 self-start rounded-[10px] md:row-span-2 md:w-[132px] md:rounded-xl"
       />
       <div className="flex min-w-0 flex-col gap-1.5 md:gap-2.5">
@@ -125,19 +125,21 @@ function PlayingGame({ game, heading }: { game: Game; heading?: ReactNode }) {
         </p>
       </div>
       <div className="col-span-2 flex gap-2 md:col-span-1 md:self-end">
-        <button
-          type="button"
-          onClick={() => void finish(game)}
-          className="h-10 flex-1 rounded-[10px] bg-action px-3 text-xs font-semibold text-on-action hover:bg-action-hover md:px-4 md:text-sm"
-        >
-          Marcar como finalizado
-        </button>
+        {actions.canEdit && (
+          <button
+            type="button"
+            onClick={() => void finish(game)}
+            className="h-10 flex-1 rounded-[10px] bg-action px-3 text-xs font-semibold text-on-action hover:bg-action-hover md:px-4 md:text-sm"
+          >
+            Marcar como finalizado
+          </button>
+        )}
         <button
           type="button"
           onClick={() => actions.edit(game)}
           className="h-10 flex-none rounded-[10px] border border-field bg-surface px-3 text-xs text-ink hover:bg-page md:px-4 md:text-sm"
         >
-          Editar
+          {actions.canEdit ? 'Editar' : 'Ver detalhes'}
         </button>
       </div>
     </div>

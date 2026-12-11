@@ -2,7 +2,7 @@
 // da exclusão com "Desfazer". Fica em volta de todo o app, para qualquer tela (e o botão + do celular) usar.
 import { type ReactNode, Suspense, useMemo, useState } from 'react';
 import { idleLazy } from '@/app/idleLazy';
-import { useCollectionStore } from '@/data/useCollection';
+import { useCanEdit, useCollectionStore } from '@/data/useCollection';
 import type { Game } from '@/lib/types';
 import { type GameActions, GameActionsContext } from './gameActions';
 
@@ -10,11 +10,13 @@ import { type GameActions, GameActionsContext } from './gameActions';
 // página abrir, quando o navegador fica livre (idleLazy): na hora de abrir, já estão prontas.
 const GameDialog = idleLazy(() => import('./GameDialog').then((m) => m.GameDialog));
 const PurchaseDialog = idleLazy(() => import('./PurchaseDialog').then((m) => m.PurchaseDialog));
+const GameDetails = idleLazy(() => import('./GameDetails').then((m) => m.GameDetails));
 
 type Request =
   | { mode: 'add'; wishlist: boolean; id: number }
   | { mode: 'edit'; game: Game; searchCover: boolean; id: number }
-  | { mode: 'buy'; game: Game; id: number };
+  | { mode: 'buy'; game: Game; id: number }
+  | { mode: 'details'; game: Game; id: number };
 
 let requestCount = 0;
 
@@ -22,15 +24,28 @@ export function GameActionsProvider({ children }: { children: ReactNode }) {
   const store = useCollectionStore();
   const [request, setRequest] = useState<Request | null>(null);
 
-  // useMemo: as funções não mudam entre renderizações, então quem só usa as ações não redesenha à toa.
+  const canEdit = useCanEdit();
+  // useMemo: as funções só mudam quando a conexão muda, então quem só usa as ações não redesenha à toa.
+  // Sem conexão (canEdit falso) cadastro, edição e compra não abrem: é uma das camadas da proteção da coleção.
   const actions = useMemo<GameActions>(
     () => ({
-      add: (wishlist = false) => setRequest({ mode: 'add', wishlist, id: ++requestCount }),
+      canEdit,
+      label: (game) =>
+        canEdit ? `${game.wishlist ? 'Editar desejo' : 'Editar jogo'}: ${game.title}` : `Ver detalhes: ${game.title}`,
+      add: (wishlist = false) => {
+        if (canEdit) setRequest({ mode: 'add', wishlist, id: ++requestCount });
+      },
       edit: (game, options) =>
-        setRequest({ mode: 'edit', game, searchCover: Boolean(options?.searchCover), id: ++requestCount }),
-      buy: (game) => setRequest({ mode: 'buy', game, id: ++requestCount }),
+        setRequest(
+          canEdit
+            ? { mode: 'edit', game, searchCover: Boolean(options?.searchCover), id: ++requestCount }
+            : { mode: 'details', game, id: ++requestCount },
+        ),
+      buy: (game) => {
+        if (canEdit) setRequest({ mode: 'buy', game, id: ++requestCount });
+      },
     }),
-    [],
+    [canEdit],
   );
   const close = () => setRequest(null);
 
@@ -66,7 +81,8 @@ export function GameActionsProvider({ children }: { children: ReactNode }) {
       {children}
       <Suspense>
         {request?.mode === 'buy' && <PurchaseDialog key={request.id} game={request.game} onClose={close} />}
-        {request && request.mode !== 'buy' && (
+        {request?.mode === 'details' && <GameDetails key={request.id} game={request.game} onClose={close} />}
+        {(request?.mode === 'add' || request?.mode === 'edit') && (
           <GameDialog
             key={request.id}
             mode={request.mode}

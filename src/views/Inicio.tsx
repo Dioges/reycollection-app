@@ -167,10 +167,10 @@ export function Inicio() {
                 <button
                   type="button"
                   onClick={() => actions.edit(g)}
-                  aria-label={`Editar jogo: ${g.title}`}
+                  aria-label={actions.label(g)}
                   className="absolute inset-0 z-[1] rounded-xl focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-accent-ink"
                 />
-                <GameCover game={g} sizes="(max-width: 767px) 104px, 170px" className="rounded-xl" />
+                <GameCover game={g} className="rounded-xl" />
                 <p className="mt-2 truncate text-xs font-bold md:text-[13px]" title={g.title}>
                   {g.title}
                 </p>
@@ -228,7 +228,7 @@ export function Inicio() {
             <ul className="flex flex-col gap-3">
               {radar.map((g) => (
                 <li key={g.id} data-testid="desejo" className="flex items-center gap-3 text-[13px]">
-                  <GameCover game={g} sizes="36px" className="w-9 shrink-0 rounded-md" />
+                  <GameCover game={g} className="w-9 shrink-0 rounded-md" />
                   <div className="min-w-0 flex-1">
                     <p className="truncate font-bold">{g.title}</p>
                     <p className="truncate text-muted">{g.platform}</p>

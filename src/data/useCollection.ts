@@ -12,6 +12,12 @@ export function useCollectionStore(): CollectionStore {
   return store;
 }
 
+// Só com o banco conectado dá para alterar a coleção; sem conexão ela é só para consulta. Toda tela que mostra
+// uma ação de alteração decide por este hook (um lugar só), e a store recusa a gravação mesmo assim (commit).
+export function useCanEdit(): boolean {
+  return useCollection().status === 'online';
+}
+
 // O estado atual (jogos, conta, conexão, avisos). O componente redesenha quando ele muda.
 // useSyncExternalStore é o jeito oficial do React de ler um estado que vive fora dele: inscreve o componente
 // na store e pede o snapshot a cada aviso; se o objeto for o mesmo (===), nada redesenha.

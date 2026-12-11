@@ -1,33 +1,31 @@
-// Capa do jogo: a da IGDB (em dois tamanhos, o navegador escolhe pela tela), a de outra fonte (coverUrl) ou, sem
+// Capa do jogo: a da IGDB (um tamanho só, o mesmo guardado para uso offline), a de outra fonte (coverUrl) ou, sem
 // nenhuma, uma capa gerada com as cores do jogo e as iniciais do título. É decorativa (alt=""): o título está escrito ao lado.
+import { useState } from 'react';
+import { useCollection } from '@/data/useCollection';
 import { initials } from '@/lib/format';
-import { coverUrl, isCoverUrl, isImageId, palettes } from '@/lib/model';
+import { coverSrc, palettes } from '@/lib/model';
 import type { Game } from '@/lib/types';
 
 type CoverGame = Pick<Game, 'title' | 'cover' | 'coverImage' | 'coverUrl'>;
 
-export function GameCover({
-  game,
-  sizes = '(max-width: 767px) 46vw, 190px',
-  className = '',
-}: {
-  game: CoverGame;
-  sizes?: string;
-  className?: string;
-}) {
+export function GameCover({ game, className = '' }: { game: CoverGame; className?: string }) {
   const [from, mid, to] = palettes[(Number(game.cover) || 0) % palettes.length];
-  const image = isImageId(game.coverImage) ? (
-    <img
-      src={coverUrl(game.coverImage, 't_cover_big')}
-      srcSet={`${coverUrl(game.coverImage, 't_cover_big')} 264w, ${coverUrl(game.coverImage)} 528w`}
-      sizes={sizes}
-      alt=""
-      loading="lazy"
-      className="absolute inset-0 size-full object-cover"
-    />
-  ) : isCoverUrl(game.coverUrl) ? (
-    <img src={game.coverUrl} alt="" loading="lazy" className="absolute inset-0 size-full object-cover" />
-  ) : null;
+  const { status } = useCollection();
+  const src = coverSrc(game);
+  // Capa que não carregou (sem internet e fora do cache, ou fora do ar): mostra as iniciais, sem imagem quebrada e
+  // sem pedir de novo. Se a falha foi sem conexão, tenta outra vez quando ela volta (status online).
+  const [failed, setFailed] = useState<{ src: string; status: string } | null>(null);
+  const retry = failed?.src === src && failed.status !== 'online' && status === 'online';
+  const image =
+    src && (failed?.src !== src || retry) ? (
+      <img
+        src={src}
+        alt=""
+        loading="lazy"
+        onError={() => setFailed({ src, status })}
+        className="absolute inset-0 size-full object-cover"
+      />
+    ) : null;
   return (
     <div
       aria-hidden="true"

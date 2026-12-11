@@ -213,7 +213,7 @@ test.describe('em lote', () => {
     // A lista fica guardada no navegador: depois de recarregar, continua lá (e a próxima busca pula esses jogos).
     // O banco simulado volta ao começo ao recarregar, por isso não confere a contagem de jogos sem capa aqui.
     await page.reload();
-    await expect(page.getByTestId('estado-salvamento')).toHaveText(/sincronizada/);
+    await expect(page.getByTestId('estado-salvamento')).toContainText('Coleção online e atualizada');
     await openCovers(page);
     await expect(pendingTitles(page)).toHaveText(['Hades', 'Pokémon Red']);
     await dialog(page).getByRole('button', { name: 'Pesquisar estes jogos de novo na próxima busca' }).click();

@@ -11,6 +11,9 @@ export function money(value: number | string | null | undefined): string {
   return Number(value || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 2 });
 }
 
+// "2026-03-01" → "01/03/2026".
+export const brDate = (iso: string) => iso.split('-').reverse().join('/');
+
 // Remove acentos e troca espaços por hífen (usado em nomes de classe CSS, ex.: status-Quero-jogar).
 export function slug(text: string): string {
   return text.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, '-');

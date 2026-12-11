@@ -42,15 +42,15 @@ const pwa = VitePWA({
     cleanupOutdatedCaches: true, // apaga os arquivos de versões anteriores do app
     runtimeCaching: [
       {
-        // Capas da IGDB: a cópia guardada, senão a rede (e guarda). As últimas 1000 vistas, para aparecerem
-        // também sem internet. O nome é o mesmo do app antigo: as capas que ele guardou continuam valendo.
+        // Capas da IGDB: a cópia guardada, senão a rede (e guarda). Sem limite de quantidade: quem completa o
+        // cache com as capas de toda a coleção e apaga as que não são mais usadas é src/covers/coverCache.ts.
+        // O nome é o mesmo do app antigo: as capas que ele guardou continuam valendo.
         // Capas do TheGamesDB e da SteamGridDB ficam de fora: os servidores delas não liberam CORS, e a cópia
         // seria "opaca" (o navegador conta cada uma como vários MB na cota). Elas ficam no cache HTTP comum.
         urlPattern: /^https:\/\/images\.igdb\.com\/igdb\/image\/upload\//,
         handler: 'CacheFirst',
         options: {
           cacheName: 'rey-covers-v1',
-          expiration: { maxEntries: 1000 },
           cacheableResponse: { statuses: [200] },
           plugins: [
             {

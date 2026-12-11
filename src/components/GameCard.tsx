@@ -1,4 +1,5 @@
 // Cartão de um jogo, em grade (capa grande) ou em lista (miniatura e mais detalhes na linha).
+import { useGameActions } from '@/forms/gameActions';
 import { ratingText } from '@/lib/collection';
 import type { Game } from '@/lib/types';
 import { GameCover } from './GameCover';
@@ -32,10 +33,8 @@ function OpenButton({
   selected?: boolean;
   className?: string;
 }) {
-  const label =
-    selected === undefined
-      ? `${game.wishlist ? 'Editar desejo' : 'Editar jogo'}: ${game.title}`
-      : `Selecionar: ${game.title}`;
+  const actions = useGameActions();
+  const label = selected === undefined ? actions.label(game) : `Selecionar: ${game.title}`;
   return (
     <button
       type="button"
@@ -92,7 +91,7 @@ export function GameCard({
       >
         <OpenButton game={game} onOpen={onOpen} selected={selected} className="rounded-2xl" />
         {selecting && <SelectMark selected={selected} className="shrink-0" />}
-        <GameCover game={game} sizes="56px" className="w-14 shrink-0 rounded-lg" />
+        <GameCover game={game} className="w-14 shrink-0 rounded-lg" />
         <div className="min-w-0 flex-1">
           <h3 className="truncate text-sm font-bold" title={game.title}>
             {game.title}

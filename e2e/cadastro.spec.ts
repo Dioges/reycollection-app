@@ -101,7 +101,7 @@ test('editar sem trocar título e plataforma salva direto', async ({ page }) => 
   await dialog(page).getByRole('button', { name: 'Salvar alterações' }).click();
   await expect(dialog(page)).toHaveCount(0);
   await expect(page.getByTestId('aviso')).toHaveText('Jogo atualizado.');
-  await expect(page.getByTestId('estado-salvamento')).toHaveText('● Coleção salva no banco');
+  await expect(page.getByTestId('estado-salvamento')).toContainText('Coleção online e atualizada');
   expect((await remoteGame(page, 'ffffff'))?.notes).toBe('editado');
 });
 
@@ -230,7 +230,7 @@ test('falha ao salvar: avisa no rodapé, mantém a janela aberta e desfaz a alte
   await openCard(page, 'Pokémon Red');
   await dialog(page).getByLabel('Notas').fill('não vai salvar');
   await dialog(page).getByRole('button', { name: 'Salvar alterações' }).click();
-  await expect(page.getByTestId('estado-salvamento')).toHaveText('Falha ao salvar: erro simulado');
+  await expect(page.getByTestId('estado-salvamento')).toContainText('Falha ao salvar: erro simulado');
   // A janela continua aberta com o que foi digitado, para tentar de novo.
   await expect(dialog(page).getByLabel('Notas')).toHaveValue('não vai salvar');
   expect((await remoteGame(page, 'ffffff'))?.notes).toBe('');

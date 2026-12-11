@@ -32,7 +32,7 @@ export function CoverPicker({ title, cover, onChange, titleRef, autoSearch = fal
   // Só vale a resposta da busca mais recente (uma antiga pode chegar depois, ou depois de escolher a capa).
   const sequence = useRef(0);
 
-  const src = coverSrc(cover, 't_cover_small_2x');
+  const src = coverSrc(cover);
   const from = hasCover({ coverImage: cover.coverImage }) ? 'IGDB' : sourceLabel(cover.coverSource);
 
   const close = () => {

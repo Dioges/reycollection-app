@@ -294,20 +294,24 @@ export function AccountDialog({ onClose }: { onClose: () => void }) {
                 Exportar coleção
                 <small className="ml-auto text-xs font-normal text-muted">JSON</small>
               </button>
-              <button type="button" disabled={!online} onClick={() => fileInput.current?.click()} className={OPTION}>
-                <span aria-hidden="true" className={MARK}>
-                  ↑
-                </span>
-                Importar coleção
-                <small className="ml-auto text-xs font-normal text-muted">JSON ou CSV do GameEye</small>
-              </button>
-              <button type="button" onClick={() => openPanel('capas')} className={OPTION}>
-                <span aria-hidden="true" className={MARK}>
-                  ▣
-                </span>
-                Buscar capas que faltam
-                <small className="ml-auto text-xs font-normal text-muted">IGDB e TheGamesDB</small>
-              </button>
+              {online && (
+                <button type="button" onClick={() => fileInput.current?.click()} className={OPTION}>
+                  <span aria-hidden="true" className={MARK}>
+                    ↑
+                  </span>
+                  Importar coleção
+                  <small className="ml-auto text-xs font-normal text-muted">JSON ou CSV do GameEye</small>
+                </button>
+              )}
+              {online && (
+                <button type="button" onClick={() => openPanel('capas')} className={OPTION}>
+                  <span aria-hidden="true" className={MARK}>
+                    ▣
+                  </span>
+                  Buscar capas que faltam
+                  <small className="ml-auto text-xs font-normal text-muted">IGDB e TheGamesDB</small>
+                </button>
+              )}
               <input
                 ref={fileInput}
                 type="file"

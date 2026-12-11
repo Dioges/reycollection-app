@@ -1,5 +1,6 @@
 // Título de página do visual D: Manrope extra-negrito com o ponto âmbar, e uma linha de contexto embaixo.
 import type { ReactNode } from 'react';
+import { useCanEdit } from '@/data/useCollection';
 import { Icon } from './Icon';
 
 export function PageHeader({
@@ -28,7 +29,9 @@ export function PageHeader({
 }
 
 // "Adicionar jogo" do topo das telas, só no computador (no celular, o botão + flutuante faz isso).
+// Some sem conexão: a coleção fica só para consulta.
 export function AddButton({ onClick, children }: { onClick: () => void; children: ReactNode }) {
+  if (!useCanEdit()) return null;
   return (
     <button
       type="button"

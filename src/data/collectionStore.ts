@@ -33,8 +33,28 @@ import {
 const MAX_SYNC_ATTEMPTS = 3;
 const REFRESH_INTERVAL = 5000;
 const RELOAD_DELAY = 1800;
+// Conexão instável: só vira "offline" depois de 2 falhas de rede seguidas e no mínimo 3 s depois da última troca;
+// enquanto não há conexão, testa de novo com intervalos crescentes (1 s até 30 s).
+const FAILS_TO_OFFLINE = 2;
+const MIN_DWELL = 3000;
+const PROBE_BACKOFF = [1000, 2000, 4000, 8000, 16000, 30000];
 
 export const OFFLINE_MESSAGE = 'Sem conexão: a coleção está só para leitura até a internet voltar.';
+const UNAVAILABLE_MESSAGE = 'A coleção não está disponível para alteração agora.';
+
+// syncing: lendo ou gravando no banco · ok: a coleção na tela é a do banco · pending: o banco não respondeu (rede)
+// e a coleção pode estar desatualizada · failed: o banco recusou a leitura ou a gravação
+export type SyncState = 'ok' | 'syncing' | 'pending' | 'failed';
+
+// O erro é de rede (sem internet, servidor fora do ar) e não uma recusa do banco? Só a rede conta para a conexão.
+export function isNetworkError(error: unknown): boolean {
+  const { name, code, message } = (error ?? {}) as { name?: string; code?: string; message?: string };
+  if (name === 'AuthRetryableFetchError') return true;
+  if (code) return false; // o banco respondeu (com um código de erro)
+  return /failed to fetch|networkerror|network request failed|load failed|fetch failed|timeout|offline/i.test(
+    String(message ?? error),
+  );
+}
 
 // connecting: ainda conectando · online: banco conectado · offline: sem banco, mostrando a cópia (só leitura)
 // · unavailable: sem banco e sem cópia · closing: saindo da conta ou recarregando
@@ -64,7 +84,8 @@ export interface CollectionSnapshot {
   status: ConnectionStatus;
   games: Game[];
   account: Account | null;
-  saveStatus: string; // a linha de estado do rodapé ("● Coleção salva no banco"...)
+  sync: SyncState;
+  syncError: string; // o motivo, quando sync é "failed" ou o banco está indisponível
   offlineSavedAt: number | null; // quando a cópia offline em uso foi salva
   auth: { busy: boolean; message: string }; // janela da conta: botões travados e mensagem
   notice: Notice | null;
@@ -112,7 +133,8 @@ const INITIAL: CollectionSnapshot = {
   status: 'connecting',
   games: [],
   account: null,
-  saveStatus: 'Conectando ao banco de dados…',
+  sync: 'syncing',
+  syncError: '',
   offlineSavedAt: null,
   auth: { busy: false, message: '' },
   notice: null,
@@ -135,6 +157,13 @@ export class CollectionStore {
   private changedIds = new Set<string>();
   private deletedIds = new Set<string>();
   private lastRefresh = -Infinity;
+  private saving = 0; // gravações em andamento
+  private netFailures = 0; // falhas de rede seguidas (a conexão só cai com FAILS_TO_OFFLINE)
+  private statusChangedAt = -Infinity;
+  private probing: Promise<void> | null = null;
+  private probeTimer: ReturnType<typeof setTimeout> | null = null;
+  private probeAttempt = 0;
+  private justConnected = false;
   private unsubscribeAuth: (() => void) | null = null;
 
   private readonly deps: Required<StoreDeps>;
@@ -189,29 +218,28 @@ export class CollectionStore {
     try {
       await this.connect();
     } catch (error) {
-      const copy = readOfflineCopy(this.deps.local);
-      if (copy) {
-        const when = new Date(copy.savedAt).toLocaleString('pt-BR', {
-          day: '2-digit',
-          month: '2-digit',
-          hour: '2-digit',
-          minute: '2-digit',
-        });
-        this.set({
-          status: 'offline',
-          games: normalizeGames(copy.games),
-          offlineSavedAt: copy.savedAt,
-          saveStatus: `Sem conexão: cópia de ${when}, só para leitura`,
-        });
-        this.notify('Sem conexão: mostrando a última cópia da coleção, só para leitura.');
-      } else {
-        this.set({
-          status: 'unavailable',
-          games: [],
-          saveStatus: `Banco não configurado ou indisponível: ${databaseError(error)}`,
-        });
-      }
+      this.goOfflineAtStart(error);
     }
+  }
+
+  // Sem banco no início: abre a última cópia salva (só leitura) ou, sem cópia, fica indisponível. Nos dois casos
+  // continua testando a conexão em segundo plano, para voltar sozinho (sem recarregar a página).
+  private goOfflineAtStart(error: unknown): void {
+    const copy = readOfflineCopy(this.deps.local);
+    if (copy) {
+      this.set({
+        status: 'offline',
+        games: normalizeGames(copy.games),
+        offlineSavedAt: copy.savedAt,
+        sync: 'pending',
+        syncError: databaseError(error),
+      });
+      this.notify('Sem conexão: mostrando a última cópia da coleção, só para leitura.');
+    } else {
+      this.set({ status: 'unavailable', games: [], sync: 'failed', syncError: databaseError(error) });
+    }
+    this.statusChangedAt = this.deps.now();
+    this.scheduleProbe();
   }
 
   private async getOrCreateSession(): Promise<Session> {
@@ -271,8 +299,11 @@ export class CollectionStore {
     this.set({
       status: 'online',
       account: accountFromUser(this.user),
-      saveStatus: '● Coleção sincronizada com o banco',
+      sync: 'ok',
+      syncError: '',
+      offlineSavedAt: null,
     });
+    this.statusChangedAt = this.deps.now();
     const { data } = this.deps.client.auth.onAuthStateChange((event, s) => this.handleAuthChange(event, s));
     this.unsubscribeAuth = () => data.subscription.unsubscribe();
   }
@@ -287,7 +318,7 @@ export class CollectionStore {
     if (event === 'SIGNED_OUT' || !sessionUser || sessionUser.id !== this.user.id) {
       this.ready = false;
       clearOfflineCopy(this.deps.local);
-      this.set({ status: 'closing', saveStatus: 'Sessão alterada; recarregando…' });
+      this.set({ status: 'closing', sync: 'syncing' });
       this.notify(
         event === 'SIGNED_OUT'
           ? 'Você saiu da conta em outra aba ou a sessão expirou. Recarregando…'
@@ -304,6 +335,8 @@ export class CollectionStore {
 
   // Para de ouvir as mudanças de sessão (o componente que criou a store saiu da tela).
   dispose(): void {
+    if (this.probeTimer) clearTimeout(this.probeTimer);
+    this.probeTimer = null;
     this.unsubscribeAuth?.();
     this.unsubscribeAuth = null;
   }
@@ -386,10 +419,12 @@ export class CollectionStore {
   private save(rollback: () => void): Promise<boolean> {
     if (!this.ready || !this.user) {
       rollback();
-      this.set({ saveStatus: 'Banco indisponível; alterações não foram sincronizadas' });
+      this.set({ sync: 'failed', syncError: 'Banco indisponível; alterações não foram sincronizadas' });
       return Promise.resolve(false);
     }
     const userId = this.user.id;
+    this.saving++;
+    this.set({ sync: 'syncing' });
     const pending = this.saveQueue.then(() =>
       this.syncNow().catch((error: unknown) => {
         rollback();
@@ -399,12 +434,21 @@ export class CollectionStore {
     this.saveQueue = pending.catch(() => {});
     return pending.then(
       () => {
+        this.saving--;
         saveOfflineCopy(this.deps.local, userId, this.games, this.deps.now());
-        this.set({ saveStatus: '● Coleção salva no banco' });
+        this.netFailures = 0;
+        this.set({ sync: this.saving ? 'syncing' : 'ok', syncError: '' });
         return true;
       },
       (error: unknown) => {
-        this.set({ saveStatus: `Falha ao salvar: ${databaseError(error)}` });
+        this.saving--;
+        const network = isNetworkError(error);
+        this.set({ sync: network ? 'pending' : 'failed', syncError: `Falha ao salvar: ${databaseError(error)}` });
+        if (network) {
+          // A gravação não chegou ao banco: conta como uma falha de rede e confere a conexão.
+          this.netFailures++;
+          void this.checkConnection();
+        }
         return false;
       },
     );
@@ -416,8 +460,9 @@ export class CollectionStore {
   // nova (sem alterar a recebida). Se a gravação falhar, desfaz só os jogos desta operação, preservando
   // alterações feitas depois dela. Devolve se gravou.
   async commit(mutate: (games: Game[]) => Game[], { changed = [], deleted = [], replace = false }: CommitOptions = {}) {
-    if (this.snapshot.status === 'offline') {
-      this.notify(OFFLINE_MESSAGE);
+    // Só com o banco conectado: offline a coleção é só leitura (nada é guardado para gravar depois).
+    if (this.snapshot.status !== 'online') {
+      this.notify(this.snapshot.status === 'offline' ? OFFLINE_MESSAGE : UNAVAILABLE_MESSAGE);
       return false;
     }
     const ids = [...new Set([...changed, ...deleted])];
@@ -450,16 +495,23 @@ export class CollectionStore {
   // Relê a coleção do banco (ao voltar para a aba) e mostra alterações feitas em outro dispositivo. Roda na fila
   // de gravação, para não competir com uma gravação em andamento; alterações locais ainda não confirmadas são
   // reaplicadas sobre a versão nova. No máximo uma vez a cada 5 segundos. Devolve se algo mudou.
-  refreshFromRemote(): Promise<boolean> {
+  refreshFromRemote(force = false): Promise<boolean> {
     const now = this.deps.now();
-    if (!this.ready || !this.user || now - this.lastRefresh < REFRESH_INTERVAL) return Promise.resolve(false);
+    if (!this.ready || !this.user || (!force && now - this.lastRefresh < REFRESH_INTERVAL))
+      return Promise.resolve(false);
     this.lastRefresh = now;
     const userId = this.user.id;
     const pending = this.saveQueue
       .then(async () => {
         if ((await this.currentUserId()) !== userId) return false;
         const row = await this.fetchRemote(userId);
-        if (!row || row.updated_at === this.remoteVersion) return false;
+        this.netFailures = 0;
+        if ((this.snapshot.sync === 'failed' || this.snapshot.sync === 'pending') && !this.saving)
+          this.set({ sync: 'ok', syncError: '' });
+        if (!row || row.updated_at === this.remoteVersion) {
+          if (force) saveOfflineCopy(this.deps.local, userId, this.games, this.deps.now());
+          return false;
+        }
         this.remoteVersion = row.updated_at;
         this.remoteGames = normalizeGames(row.games);
         const games = applyLocalChanges(this.remoteGames, this.games, this.changedIds, this.deletedIds);
@@ -470,10 +522,110 @@ export class CollectionStore {
       })
       .catch((error: unknown) => {
         console.error('refreshFromRemote', error); // sem rede, por exemplo: tenta de novo na próxima volta à aba
+        if (isNetworkError(error)) {
+          this.set({ sync: 'pending', syncError: databaseError(error) });
+          void this.checkConnection();
+        }
         return false;
       });
     this.saveQueue = pending;
     return pending;
+  }
+
+  // --- Conexão: quem avisa (eventos do navegador, falhas de leitura e gravação) chama checkConnection. A conexão
+  // da rede não prova que o banco responde, então o teste lê a coleção de verdade.
+
+  // A pessoa voltou para a aba: relê a coleção; sem conexão, em vez disso testa se ela voltou.
+  resume(): Promise<unknown> {
+    return this.snapshot.status === 'offline' || this.snapshot.status === 'unavailable'
+      ? this.checkConnection()
+      : this.refreshFromRemote();
+  }
+
+  // Testa o banco e ajusta o estado: cai para "offline" depois de falhas seguidas e volta a "online" no primeiro
+  // sucesso, sem recarregar a página. Chamadas ao mesmo tempo compartilham o mesmo teste.
+  checkConnection(): Promise<void> {
+    this.probing ??= this.runProbe().finally(() => (this.probing = null));
+    return this.probing;
+  }
+
+  private async runProbe(): Promise<void> {
+    if (this.probeTimer) clearTimeout(this.probeTimer);
+    this.probeTimer = null;
+    const { status } = this.snapshot;
+    if (status === 'closing') return;
+    if (status === 'connecting') return; // o início ainda está tentando
+    let reachable: boolean;
+    try {
+      reachable = await this.reach();
+    } catch {
+      return; // a sessão acabou: o handleAuthChange já recarrega
+    }
+    if (!reachable) {
+      this.netFailures++;
+      const settled = this.deps.now() - this.statusChangedAt >= MIN_DWELL;
+      if (status === 'online' && this.netFailures >= FAILS_TO_OFFLINE && settled && this.ready) this.goOffline();
+      this.scheduleProbe();
+      return;
+    }
+    this.netFailures = 0;
+    this.probeAttempt = 0;
+    if (this.snapshot.status === 'offline' || this.snapshot.status === 'unavailable') await this.recover();
+    else if (this.snapshot.sync === 'pending') await this.refreshFromRemote(true);
+  }
+
+  // O banco responde? Sem conexão anterior (abriu offline), tenta conectar de verdade.
+  private async reach(): Promise<boolean> {
+    if (!this.ready || !this.user) {
+      try {
+        await this.connect();
+        this.justConnected = true;
+        return true;
+      } catch {
+        return false;
+      }
+    }
+    const { data, error } = await this.deps.client.auth.getSession();
+    if (error && isNetworkError(error)) return false;
+    if (!data.session) {
+      this.handleAuthChange('SIGNED_OUT', null); // sessão expirada: mesmo caminho da saída em outra aba
+      throw new Error('session');
+    }
+    try {
+      await this.fetchRemote(this.user.id);
+      return true;
+    } catch (error) {
+      if (isNetworkError(error)) return false;
+      return true; // o banco respondeu, com um erro dele: há conexão
+    }
+  }
+
+  private goOffline(): void {
+    this.statusChangedAt = this.deps.now();
+    this.set({ status: 'offline', sync: 'pending', offlineSavedAt: readOfflineCopy(this.deps.local)?.savedAt ?? null });
+    this.notify(OFFLINE_MESSAGE);
+  }
+
+  // A conexão voltou: valida a sessão (reach), relê a coleção e libera as alterações. Sem recarregar a página.
+  private async recover(): Promise<void> {
+    this.statusChangedAt = this.deps.now();
+    if (this.justConnected) {
+      this.justConnected = false; // connect() acabou de carregar a coleção e deixou o estado "online"
+    } else {
+      this.set({ status: 'online', sync: 'syncing', syncError: '' });
+      await this.refreshFromRemote(true);
+      if (this.snapshot.sync === 'syncing' && !this.saving) this.set({ sync: 'ok' });
+    }
+    this.notify('Conexão restabelecida.');
+  }
+
+  private scheduleProbe(): void {
+    if (this.probeTimer) return;
+    const delay = PROBE_BACKOFF[Math.min(this.probeAttempt++, PROBE_BACKOFF.length - 1)];
+    this.probeTimer = setTimeout(() => {
+      this.probeTimer = null;
+      void this.checkConnection();
+    }, delay);
   }
 
   // mode "link": vincula a conta à sessão anônima atual (mantém a coleção).
