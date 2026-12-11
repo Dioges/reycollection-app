@@ -244,7 +244,13 @@ export function Inicio({ onPickPlatform }: { onPickPlatform: (platform: string) 
             ) : radar.length ? (
               <ul className="flex flex-col gap-3 md:absolute md:inset-0 md:overflow-hidden">
                 {radar.map((g) => (
-                  <li key={g.id} data-testid="desejo" className="flex items-center gap-3 text-[13px]">
+                  <li key={g.id} data-testid="desejo" className="relative flex items-center gap-3 text-[13px]">
+                    <button
+                      type="button"
+                      onClick={() => actions.edit(g)}
+                      aria-label={actions.label(g)}
+                      className="absolute -inset-1.5 z-[1] rounded-xl hover:bg-page/60 focus-visible:outline-3 focus-visible:outline-offset-0 focus-visible:outline-accent-ink"
+                    />
                     <GameCover game={g} className="w-9 shrink-0 rounded-md" />
                     <div className="min-w-0 flex-1">
                       <p className="truncate font-bold">{g.title}</p>

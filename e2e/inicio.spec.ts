@@ -107,6 +107,13 @@ test('no radar, no computador, a quantidade acompanha a altura do cartão vizinh
   await expect(radar.first()).toContainText('Desejo 0'); // os mais recentes primeiro
 });
 
+test('clicar num desejo do radar abre a edição dele', async ({ page }) => {
+  await openApp(page, 'inicio', { games: GAMES });
+  await page.getByRole('button', { name: 'Editar desejo: Desejado' }).click();
+  await expect(page.getByRole('dialog').getByRole('heading', { name: /Editar desejo/ })).toBeVisible();
+  await expect(page.getByRole('dialog').getByLabel('Título')).toHaveValue('Desejado');
+});
+
 test('no radar, no celular, são sempre 3', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 800 });
   await openApp(page, 'inicio', { games: [...MANY, ...WISHES] });
