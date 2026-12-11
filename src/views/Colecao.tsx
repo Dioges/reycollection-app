@@ -1,6 +1,5 @@
 // Tela "Minha coleção": jogo em destaque, busca, filtros, ordenação e os jogos em grade ou em lista.
 // Os filtros moram no App (sobrevivem à troca de tela); aqui só são lidos e alterados.
-import { GameMenu } from './GameMenu';
 import { StatusIcon } from '@/components/StatusTag';
 import { Suspense, useDeferredValue, useEffect, useId, useRef, useState } from 'react';
 import { idleLazy } from '@/app/idleLazy';
@@ -292,7 +291,6 @@ export function Colecao({ filters, onFiltersChange, layout, onLayoutChange, focu
               <GameCard
                 game={game}
                 layout={layout}
-                menu={<GameMenu game={game} />}
                 selected={selection ? selection.has(game.id) : undefined}
                 onOpen={() => (selection ? toggle(game.id) : actions.edit(game))}
               />

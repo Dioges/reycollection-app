@@ -1,5 +1,4 @@
 // Cartão de um jogo, em grade (capa grande) ou em lista (miniatura e mais detalhes na linha).
-import type { ReactNode } from 'react';
 import { useGameActions } from '@/forms/gameActions';
 import { hasRating, ratingText } from '@/lib/collection';
 import type { Game } from '@/lib/types';
@@ -58,20 +57,19 @@ function SelectMark({
   );
 }
 
-// No computador o ⋯ aparece ao passar o mouse ou focar o cartão (ou com o menu aberto); no celular fica sempre à vista.
-const HOVER_ONLY =
-  'md:opacity-0 md:group-focus-within:opacity-100 md:group-hover:opacity-100 md:has-aria-expanded:opacity-100';
-
 // Plataforma (e "Digital" como texto, sem etiqueta).
 const platformLine = (game: Game) => `${game.platform}${game.digital ? ' · Digital' : ''}`;
 
-// Nota: tom quente, só quando existe.
+// Nota: estrela dourada e o número numa pílula neutra, só quando existe (sem "/ 10").
 function Rating({ game, className = '' }: { game: Game; className?: string }) {
   if (!hasRating(game)) return null;
   return (
-    <span className={`shrink-0 text-xs font-semibold text-[#8c6a2b] dark:text-accent ${className}`}>
+    <span
+      className={`inline-flex shrink-0 items-center gap-1 rounded-full bg-line py-px pr-2 pl-1.5 text-xs font-bold text-ink ${className}`}
+    >
+      <Icon name="estrela" className="size-3 text-[#c98a00] dark:text-accent" />
       <span className="sr-only">Nota </span>
-      {ratingText(game)} / 10
+      {ratingText(game)}
     </span>
   );
 }
@@ -81,22 +79,19 @@ export function GameCard({
   layout = 'grade',
   onOpen,
   selected,
-  menu,
 }: {
   game: Game;
   layout?: 'grade' | 'lista';
   onOpen: () => void;
   selected?: boolean; // definido só no modo de seleção
-  menu?: ReactNode; // botão ⋯ (GameMenu); fica fora do cartão no modo de seleção
 }) {
   const selecting = selected !== undefined;
-  const showMenu = !selecting && menu;
   if (layout === 'lista') {
     return (
       <article
         data-testid="cartao-jogo"
         data-selected={selected || undefined}
-        className="group relative flex min-h-[52px] has-aria-expanded:z-10 items-center gap-3 border-b border-line px-1.5 py-1.5 hover:bg-surface data-selected:bg-surface data-selected:ring-2 data-selected:ring-accent/60 data-selected:ring-inset"
+        className="group relative flex min-h-[52px] items-center gap-3 border-b border-line px-1.5 py-1.5 hover:bg-surface data-selected:bg-surface data-selected:ring-2 data-selected:ring-accent/60 data-selected:ring-inset"
       >
         <OpenButton game={game} onOpen={onOpen} selected={selected} className="rounded-lg" />
         {selecting && <SelectMark selected={selected} className="shrink-0" />}
@@ -120,7 +115,6 @@ export function GameCard({
           <StatusTag status={game.status} iconOnly />
           <Rating game={game} />
         </div>
-        <span className={`relative z-[2] size-8 shrink-0 ${HOVER_ONLY}`}>{showMenu && menu}</span>
       </article>
     );
   }
@@ -128,13 +122,12 @@ export function GameCard({
     <article
       data-testid="cartao-jogo"
       data-selected={selected || undefined}
-      className="group relative flex min-w-0 flex-col gap-2 rounded-[14px] has-aria-expanded:z-10 border border-line bg-surface p-1.5 hover:border-line-strong data-selected:border-accent-ink data-selected:ring-2 data-selected:ring-accent/40"
+      className="group relative flex min-w-0 flex-col gap-2 rounded-[14px] border border-line bg-surface p-1.5 hover:border-line-strong data-selected:border-accent-ink data-selected:ring-2 data-selected:ring-accent/40"
     >
       <OpenButton game={game} onOpen={onOpen} selected={selected} className="rounded-[14px]" />
       <div className="relative">
         <GameCover game={game} className="rounded-[9px]" />
         {selecting && <SelectMark selected={selected} onCover className="absolute top-2 right-2" />}
-        {showMenu && <div className={`absolute top-1.5 right-1.5 z-[2] ${HOVER_ONLY}`}>{menu}</div>}
       </div>
       <div className="min-w-0 px-1">
         <h3 className="truncate text-[13.5px] font-bold" title={game.title}>
