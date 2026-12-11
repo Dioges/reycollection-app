@@ -86,6 +86,33 @@ test('clicar numa plataforma abre a coleção filtrada', async ({ page }) => {
   expect(await cardTitles(page)).toHaveLength(2);
 });
 
+const WISHES = Array.from({ length: 10 }, (_, i) =>
+  game(`w${i}`, `Desejo ${i}`, 'PC', { wishlist: true, addedAt: 100 - i }),
+);
+
+test('no radar, no computador, poucas plataformas: o cartão fica baixo e mostra o mínimo (3)', async ({ page }) => {
+  await openApp(page, 'inicio', { games: [...GAMES.slice(0, 3), ...WISHES] });
+  await expect(page.getByTestId('desejo')).toHaveCount(3);
+});
+
+test('no radar, no computador, a quantidade acompanha a altura do cartão vizinho', async ({ page }) => {
+  const radar = page.getByTestId('desejo');
+  // Muitas plataformas: o cartão vizinho cresce e o radar mostra mais, sem passar do cartão.
+  await openApp(page, 'inicio', { games: [...MANY, ...WISHES] });
+  await expect.poll(() => radar.count()).toBeGreaterThan(3);
+  const section = page.locator('section[aria-labelledby="radar"]');
+  const box = (await section.boundingBox())!;
+  const last = (await radar.last().boundingBox())!;
+  expect(last.y + last.height).toBeLessThanOrEqual(box.y + box.height);
+  await expect(radar.first()).toContainText('Desejo 0'); // os mais recentes primeiro
+});
+
+test('no radar, no celular, são sempre 3', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await openApp(page, 'inicio', { games: [...MANY, ...WISHES] });
+  await expect(page.getByTestId('desejo')).toHaveCount(3);
+});
+
 test('coleção vazia mostra os convites para começar', async ({ page }) => {
   await openApp(page, 'inicio', { games: [] });
   await expect(page.getByText('Sua coleção começa aqui')).toBeVisible();

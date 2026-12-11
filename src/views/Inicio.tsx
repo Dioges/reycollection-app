@@ -14,7 +14,13 @@ import { greeting } from '@/lib/greeting';
 import { money, plural } from '@/lib/format';
 import { BuyButton } from './BuyButton';
 import { JogandoAgora, PlayingSkeleton } from './JogandoAgora';
+import { useFitCount } from './useFitCount';
 
+// "No radar": no mínimo 3 desejos; no computador, quantos couberem na altura do cartão (a da linha da grade).
+const RADAR_MIN = 3;
+const RADAR_MAX = 12;
+const RADAR_ITEM = 48; // a capa de 36 px de largura tem 48 de altura
+const RADAR_GAP = 12;
 const MANY_PLATFORMS = 8; // acima disto, no computador, as barras se dividem em duas colunas
 const LINK = 'shrink-0 py-2.5 text-[13px] text-muted hover:text-ink md:py-0';
 
@@ -85,9 +91,11 @@ export function Inicio({ onPickPlatform }: { onPickPlatform: (platform: string) 
   const actions = useGameActions();
   const [now] = useState(() => new Date()); // a hora da saudação é lida ao abrir a tela, não a cada render
   const o = overview(games);
-  const radar = wishes(games)
+  const wished = wishes(games)
     .sort((a, b) => b.addedAt - a.addedAt)
-    .slice(0, 3);
+    .slice(0, RADAR_MAX);
+  const { box: radarBox, count: radarCount } = useFitCount(RADAR_MIN, RADAR_MAX, RADAR_ITEM, RADAR_GAP);
+  const radar = wished.slice(0, radarCount);
   const firstName = account && !account.anonymous ? account.name.split(/\s+/)[0] : '';
   const percent = Math.round(o.finishedShare * 100);
   const platforms = o.platforms; // todas: a lista não corta ninguém
@@ -221,33 +229,37 @@ export function Inicio({ onPickPlatform }: { onPickPlatform: (platform: string) 
         <Section
           id="radar"
           title="No radar"
-          className="rounded-2xl border border-line bg-surface p-4 md:p-[18px]"
+          className="rounded-2xl border border-line bg-surface p-4 md:flex md:flex-col md:p-[18px]"
           link={
             <a href="#wishlist" className={LINK}>
               Lista de desejos
             </a>
           }
         >
-          {loading && expected.wishes ? (
-            <div className="flex flex-col gap-3">
-              <Skeletons count={3} className="h-12 rounded-md" />
-            </div>
-          ) : radar.length ? (
-            <ul className="flex flex-col gap-3">
-              {radar.map((g) => (
-                <li key={g.id} data-testid="desejo" className="flex items-center gap-3 text-[13px]">
-                  <GameCover game={g} className="w-9 shrink-0 rounded-md" />
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate font-bold">{g.title}</p>
-                    <p className="truncate text-muted">{g.platform}</p>
-                  </div>
-                  <BuyButton game={g} onBuy={actions.buy} />
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <Empty hidden={loading}>Ainda não há jogos na sua lista. Guarde aqui o próximo que você quer jogar.</Empty>
-          )}
+          <div ref={radarBox} className="relative md:min-h-[168px] md:flex-1">
+            {loading && expected.wishes ? (
+              <div className="flex flex-col gap-3">
+                <Skeletons count={3} className="h-12 rounded-md" />
+              </div>
+            ) : radar.length ? (
+              <ul className="flex flex-col gap-3 md:absolute md:inset-0 md:overflow-hidden">
+                {radar.map((g) => (
+                  <li key={g.id} data-testid="desejo" className="flex items-center gap-3 text-[13px]">
+                    <GameCover game={g} className="w-9 shrink-0 rounded-md" />
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate font-bold">{g.title}</p>
+                      <p className="truncate text-muted">{g.platform}</p>
+                    </div>
+                    <BuyButton game={g} onBuy={actions.buy} />
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <Empty hidden={loading}>
+                Ainda não há jogos na sua lista. Guarde aqui o próximo que você quer jogar.
+              </Empty>
+            )}
+          </div>
         </Section>
       </div>
     </>
