@@ -19,7 +19,6 @@ export function GameDetails({ game, onClose }: { game: Game; onClose: () => void
     ['Comprado em', game.date ? brDate(game.date) : ''],
     ['Finalizado em', game.finishedAt ? brDate(game.finishedAt) : ''],
     ['Preço', game.price > 0 ? money(game.price) : ''],
-    ['Anotações', game.notes],
   ];
   return (
     <Modal labelledBy={titleId} onClose={onClose} initialFocus={closeButton} variant="folha">
