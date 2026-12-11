@@ -18,6 +18,7 @@ SPA Vite 8 + React 19 + TypeScript 7 + Tailwind 4, com Supabase (auth, postgrest
 - `src/lib` é núcleo puro (sem React); `src/data` é a camada de dados; `src/forms`, `src/views`, `src/app` são UI.
 - Nota só em jogo finalizado: a regra fica em `src/lib/model.ts` (`canRate`, `enforceRatingRule`, aplicada pela store antes de cada gravação) e no banco (trigger `collections_check_ratings` em `supabase/schema.sql`, testada com PGlite em `src/data/schema.test.ts`). Mudou o `schema.sql`? Ele não se aplica sozinho: rode o trecho no SQL Editor do Supabase.
 - Explique cada passo em português, para estudo.
+- Conversa no modo caveman por padrão (skill `caveman`: frases curtas e diretas, palavras simples). Código, mensagens de commit e documentação do repositório continuam em português normal.
 
 ## Claude Code
 
