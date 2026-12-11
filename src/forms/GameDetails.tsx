@@ -3,6 +3,7 @@
 import { useId, useRef } from 'react';
 import { GameCover } from '@/components/GameCover';
 import { PlatformTag } from '@/components/PlatformTag';
+import { StatusTag } from '@/components/StatusTag';
 import { brDate, money } from '@/lib/format';
 import type { Game } from '@/lib/types';
 import { Modal } from './Modal';
@@ -12,7 +13,6 @@ export function GameDetails({ game, onClose }: { game: Game; onClose: () => void
   const titleId = useId();
   const closeButton = useRef<HTMLButtonElement>(null);
   const rows: [string, string][] = [
-    ['Status', game.status],
     ['Nota', game.rating === '' ? '' : `${game.rating}/10`],
     ['Gênero', game.genre],
     ['Mídia', game.wishlist ? '' : game.digital ? 'Digital' : 'Física'],
@@ -32,7 +32,10 @@ export function GameDetails({ game, onClose }: { game: Game; onClose: () => void
             <h2 id={titleId} className="mt-1 font-display text-lg leading-tight font-extrabold">
               {game.title}
             </h2>
-            <PlatformTag platform={game.platform} className="mt-1.5" />
+            <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+              <PlatformTag platform={game.platform} />
+              <StatusTag status={game.status} />
+            </div>
           </div>
         </div>
         <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">

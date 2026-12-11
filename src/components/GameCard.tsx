@@ -1,20 +1,22 @@
 // Cartão de um jogo, em grade (capa grande) ou em lista (miniatura e mais detalhes na linha).
 import { useGameActions } from '@/forms/gameActions';
-import { ratingText } from '@/lib/collection';
+import { hasRating, ratingText } from '@/lib/collection';
 import type { Game } from '@/lib/types';
 import { GameCover } from './GameCover';
 import { Icon } from './Icon';
-import { PlatformDot } from './PlatformDot';
 import { PlatformTag } from './PlatformTag';
+import { platformStyle } from './platformStyle';
+import { StatusTag } from './StatusTag';
 
-function DigitalTag() {
-  return <span className="shrink-0 rounded bg-line px-1.5 text-[11px] font-medium text-ink">Digital</span>;
-}
-
-function StatusPill({ status, className = '' }: { status: string; className?: string }) {
+function Rating({ game, className = '' }: { game: Game; className?: string }) {
+  if (!hasRating(game)) return null;
   return (
-    <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap ${className}`}>
-      {status}
+    <span className={`inline-flex shrink-0 items-center gap-1 text-ink ${className}`}>
+      <span aria-hidden="true" className="text-[#c98a00] dark:text-accent">
+        ★
+      </span>
+      <span className="sr-only">Nota </span>
+      {ratingText(game)}
     </span>
   );
 }
@@ -90,12 +92,19 @@ export function GameCard({
       >
         <OpenButton game={game} onOpen={onOpen} selected={selected} className="rounded-2xl" />
         {selecting && <SelectMark selected={selected} className="shrink-0" />}
-        <GameCover game={game} className="w-14 shrink-0 rounded-lg" />
+        <div className="relative w-16 shrink-0 overflow-hidden rounded-lg">
+          <GameCover game={game} className="w-full" />
+          <span
+            aria-hidden="true"
+            className="plat-bar absolute inset-x-0 bottom-0 h-[3px]"
+            style={platformStyle(game.platform)}
+          />
+        </div>
         <div className="min-w-0 flex-1">
-          <h3 className="truncate text-sm font-bold" title={game.title}>
+          <h3 className="truncate text-[15px] font-bold" title={game.title}>
             {game.title}
           </h3>
-          <p className="mt-0.5 flex items-center gap-1.5 text-xs text-muted">
+          <p className="mt-1 flex items-center gap-1.5 text-xs text-muted">
             <PlatformTag platform={game.platform} className="shrink-0" />
             <span className="truncate">
               {game.digital && 'Digital'}
@@ -104,8 +113,11 @@ export function GameCard({
             </span>
           </p>
         </div>
-        <StatusPill status={game.status} className="hidden bg-page sm:inline" />
-        <span className="w-16 shrink-0 text-right text-xs">{ratingText(game)}</span>
+        <div className="flex shrink-0 flex-col items-end gap-1.5 sm:flex-row sm:items-center sm:gap-3">
+          <StatusTag status={game.status} iconOnly className="sm:hidden" />
+          <StatusTag status={game.status} className="max-sm:hidden" />
+          <Rating game={game} className="text-xs sm:w-10 sm:justify-end" />
+        </div>
       </article>
     );
   }
@@ -115,13 +127,18 @@ export function GameCard({
       data-selected={selected || undefined}
       className="group relative flex min-w-0 flex-col gap-2.5"
     >
-      <OpenButton game={game} onOpen={onOpen} selected={selected} className="rounded-xl" />
+      <OpenButton game={game} onOpen={onOpen} selected={selected} className="rounded-2xl" />
       <div className="relative">
         <GameCover
           game={game}
-          className="rounded-xl shadow-sm transition group-hover:-translate-y-0.5 group-hover:shadow-md group-data-selected:ring-3 group-data-selected:ring-accent group-data-selected:ring-offset-2 group-data-selected:ring-offset-page"
+          className="rounded-2xl shadow-sm transition group-hover:-translate-y-0.5 group-hover:shadow-md group-data-selected:ring-3 group-data-selected:ring-accent group-data-selected:ring-offset-2 group-data-selected:ring-offset-page"
         />
-        <StatusPill status={game.status} className="absolute top-2 left-2 bg-white/90 text-[#1d222a]" />
+        <span
+          aria-hidden="true"
+          className="plat-bar absolute inset-x-0 bottom-0 h-1 rounded-b-2xl"
+          style={platformStyle(game.platform)}
+        />
+        <StatusTag status={game.status} variant="vidro" className="absolute top-2 left-2" />
         {selecting && <SelectMark selected={selected} onCover className="absolute top-2 right-2" />}
       </div>
       <div className="min-w-0">
@@ -129,12 +146,11 @@ export function GameCard({
           {game.title}
         </h3>
         <p className="mt-0.5 flex items-center gap-1.5 text-xs text-muted">
-          <PlatformDot platform={game.platform} />
-          <span className="truncate">{game.platform}</span>
-          {game.digital && <DigitalTag />}
-          <span className={`ml-auto shrink-0 text-ink ${game.rating === '' ? 'max-sm:hidden' : ''}`}>
-            {ratingText(game)}
+          <span className="truncate">
+            {game.platform}
+            {game.digital && ' · Digital'}
           </span>
+          <Rating game={game} className="ml-auto" />
         </p>
       </div>
     </article>

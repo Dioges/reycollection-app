@@ -139,6 +139,13 @@
     background-color: var(--pl-bar-d);
   }
 }
+/* Símbolo da tag de status: --st-l / --st-d vêm de StatusTag. */
+@utility st-ico {
+  color: var(--st-l);
+  &:where(.dark, .dark *) {
+    color: var(--st-d);
+  }
+}
 @utility plat-tag {
   background-color: var(--pl-bg-l);
   color: var(--pl-fg-l);

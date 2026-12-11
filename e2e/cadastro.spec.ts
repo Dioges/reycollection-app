@@ -323,7 +323,7 @@ test('nota antiga de jogo não finalizado fica guardada, travada, e volta a ser 
   page,
 }) => {
   // Hades está pausado com nota 8,5 (de antes da regra): a nota continua aparecendo no cartão.
-  await expect(page.getByTestId('cartao-jogo').filter({ hasText: 'Hades' })).toContainText('★ 8,5');
+  await expect(page.getByTestId('cartao-jogo').filter({ hasText: 'Hades' })).toContainText('Nota 8,5');
   await openCard(page, 'Hades');
   const form = dialog(page);
   const rating = form.getByLabel('Nota (0 a 10)');

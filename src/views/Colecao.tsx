@@ -1,5 +1,6 @@
 // Tela "Minha coleção": jogo em destaque, busca, filtros, ordenação e os jogos em grade ou em lista.
 // Os filtros moram no App (sobrevivem à troca de tela); aqui só são lidos e alterados.
+import { StatusIcon } from '@/components/StatusTag';
 import { Suspense, useDeferredValue, useEffect, useId, useRef, useState } from 'react';
 import { idleLazy } from '@/app/idleLazy';
 import { GameCard } from '@/components/GameCard';
@@ -180,8 +181,9 @@ export function Colecao({ filters, onFiltersChange, layout, onLayoutChange, focu
               type="button"
               aria-pressed={f.status === value}
               onClick={() => set({ status: value })}
-              className="h-11 shrink-0 rounded-full border border-field bg-surface px-3.5 text-[13px] whitespace-nowrap text-ink aria-pressed:border-action aria-pressed:bg-action aria-pressed:font-semibold aria-pressed:text-on-action md:h-8 md:rounded-lg md:border-0 md:bg-transparent md:px-3 md:text-muted md:aria-pressed:bg-surface md:aria-pressed:text-ink md:aria-pressed:shadow-sm"
+              className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full border border-field bg-surface px-3.5 text-[13px] whitespace-nowrap text-ink aria-pressed:border-action aria-pressed:bg-action aria-pressed:font-semibold aria-pressed:text-on-action md:h-8 md:rounded-lg md:border-0 md:bg-transparent md:px-3 md:text-muted md:aria-pressed:bg-surface md:aria-pressed:text-ink md:aria-pressed:shadow-sm"
             >
+              {value && <StatusIcon status={value} className="size-3.5" />}
               {label}
             </button>
           ))}

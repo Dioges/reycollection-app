@@ -58,6 +58,15 @@ const PATHS = {
   check: <path d="m6 12.5 4 4 8-9" />,
   anterior: <path d="m14.5 6-6 6 6 6" />,
   proximo: <path d="m9.5 6 6 6-6 6" />,
+  play: <path d="M8.5 5.8v12.4a.6.6 0 0 0 .9.5l10-6.2a.6.6 0 0 0 0-1l-10-6.2a.6.6 0 0 0-.9.5z" />,
+  pause: <path d="M9 6v12M15 6v12" />,
+  marcador: <path d="M7 4.5h10v15l-5-3.6-5 3.6z" />,
+  finalizado: (
+    <>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="m8.5 12.3 2.4 2.4 4.6-5" />
+    </>
+  ),
   abaixo: <path d="m6 9.5 6 6 6-6" />,
 } satisfies Record<string, ReactNode>;
 

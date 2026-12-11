@@ -32,8 +32,7 @@ export const SORT_LABELS: Record<SortKey, string> = {
 export const owned = (games: readonly Game[]) => games.filter((g) => !g.wishlist);
 export const wishes = (games: readonly Game[]) => games.filter((g) => g.wishlist);
 export const hasRating = (g: Pick<Game, 'rating'>) => g.rating !== '' && g.rating != null;
-export const ratingText = (g: Pick<Game, 'rating'>) =>
-  hasRating(g) ? `★ ${Number(g.rating).toLocaleString('pt-BR')}` : 'Sem nota';
+export const ratingText = (g: Pick<Game, 'rating'>) => (hasRating(g) ? Number(g.rating).toLocaleString('pt-BR') : '');
 
 const byName = (a: string, b: string) => a.localeCompare(b, 'pt-BR');
 const newestFirst = (a: Game, b: Game) => (b.addedAt || 0) - (a.addedAt || 0);
