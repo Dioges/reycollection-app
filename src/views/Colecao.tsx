@@ -1,5 +1,6 @@
 // Tela "Minha coleção": jogo em destaque, busca, filtros, ordenação e os jogos em grade ou em lista.
 // Os filtros moram no App (sobrevivem à troca de tela); aqui só são lidos e alterados.
+import { GameMenu } from './GameMenu';
 import { StatusIcon } from '@/components/StatusTag';
 import { Suspense, useDeferredValue, useEffect, useId, useRef, useState } from 'react';
 import { idleLazy } from '@/app/idleLazy';
@@ -42,7 +43,7 @@ const STATUS_TABS: [Status | '', string][] = [
 
 const GRID: Record<Layout, string> = {
   grade: 'grid grid-cols-3 gap-x-2.5 gap-y-4 sm:gap-x-3.5 sm:gap-y-5 lg:grid-cols-5 xl:grid-cols-6 md:gap-x-5',
-  lista: 'grid gap-2 lg:grid-cols-2',
+  lista: 'grid grid-cols-1',
 };
 
 const CONTROL =
@@ -280,7 +281,7 @@ export function Colecao({ filters, onFiltersChange, layout, onLayoutChange, focu
                 <Skeleton className="mt-0.5 h-4 w-1/2 rounded-md" />
               </div>
             ) : (
-              <Skeleton key={i} className="h-[97px] rounded-2xl" />
+              <Skeleton key={i} className="h-[52px] rounded-lg" />
             ),
           )}
         </div>
@@ -291,6 +292,7 @@ export function Colecao({ filters, onFiltersChange, layout, onLayoutChange, focu
               <GameCard
                 game={game}
                 layout={layout}
+                menu={<GameMenu game={game} />}
                 selected={selection ? selection.has(game.id) : undefined}
                 onOpen={() => (selection ? toggle(game.id) : actions.edit(game))}
               />

@@ -71,7 +71,7 @@ test('cópia digital não repete a física, mas duas digitais repetem', async ({
   await expect(dialog(page).getByRole('alert')).toBeVisible();
   await dialog(page).getByRole('button', { name: 'Cancelar' }).click();
   // A edição abre com a caixa marcada.
-  await digital.getByRole('button').click();
+  await digital.getByRole('button', { name: /^Editar jogo/ }).click();
   await expect(dialog(page).getByLabel('Cópia digital (sem mídia física)')).toBeChecked();
 });
 

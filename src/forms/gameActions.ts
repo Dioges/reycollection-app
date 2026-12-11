@@ -9,6 +9,7 @@ export interface GameActions {
   add: (wishlist?: boolean) => void;
   edit: (game: Game, options?: { searchCover?: boolean }) => void; // searchCover: já abre buscando a capa
   buy: (game: Game) => void;
+  remove: (game: Game) => void; // exclui na hora e avisa com "Desfazer" (sem conexão não faz nada)
 }
 
 export const GameActionsContext = createContext<GameActions | null>(null);

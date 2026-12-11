@@ -1,5 +1,5 @@
-// Tag de status: fundo e texto neutros do tema, só o símbolo é colorido. Variantes: normal, vidro (sobre a capa)
-// e só ícone (celular); o nome continua acessível por aria-label/title.
+// Status do jogo: texto neutro do tema, só o símbolo é colorido (a cor nunca é a única pista: o símbolo e o nome
+// também dizem o status).
 import type { CSSProperties } from 'react';
 import type { Status } from '@/lib/types';
 import { Icon, type IconName } from './Icon';
@@ -20,31 +20,28 @@ export function StatusIcon({ status, className = 'size-3.5' }: { status: Status;
   );
 }
 
+// Status como rodapé de cartão: símbolo colorido + nome em texto neutro, sem caixa. iconOnly (listas no celular):
+// só o símbolo, com o nome no aria-label.
 export function StatusTag({
   status,
-  variant = 'normal',
   iconOnly = false,
   className = '',
 }: {
   status: Status;
-  variant?: 'normal' | 'vidro';
   iconOnly?: boolean;
   className?: string;
 }) {
-  const skin =
-    variant === 'vidro'
-      ? 'border-black/10 bg-white/90 backdrop-blur-sm dark:border-white/10 dark:bg-[#20252d]/85'
-      : 'border-line-strong bg-surface';
+  if (iconOnly) {
+    return (
+      <span role="img" aria-label={status} title={status} className={`inline-flex ${className}`}>
+        <StatusIcon status={status} className="size-4" />
+      </span>
+    );
+  }
   return (
-    <span
-      title={status}
-      aria-label={iconOnly ? status : undefined}
-      className={`inline-flex shrink-0 items-center gap-1 rounded-[7px] border text-[11px] font-semibold whitespace-nowrap text-ink ${
-        iconOnly ? 'size-6 justify-center' : 'h-[22px] pr-2 pl-1.5'
-      } ${skin} ${className}`}
-    >
-      <StatusIcon status={status} />
-      {!iconOnly && status}
+    <span className={`inline-flex items-center gap-1.5 text-xs font-semibold whitespace-nowrap text-ink ${className}`}>
+      <StatusIcon status={status} className="size-4" />
+      {status}
     </span>
   );
 }

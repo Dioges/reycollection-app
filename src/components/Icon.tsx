@@ -67,6 +67,7 @@ const PATHS = {
       <path d="m8.5 12.3 2.4 2.4 4.6-5" />
     </>
   ),
+  'mais-opcoes': <path d="M5 12h.01M12 12h.01M19 12h.01" strokeWidth="2.6" />,
   abaixo: <path d="m6 9.5 6 6 6-6" />,
 } satisfies Record<string, ReactNode>;
 

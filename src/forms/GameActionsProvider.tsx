@@ -20,6 +20,34 @@ type Request =
 
 let requestCount = 0;
 
+type Store = ReturnType<typeof useCollectionStore>;
+
+// Devolve um jogo excluído à mesma posição da lista (botão Desfazer do aviso).
+async function restoreGame(store: Store, game: Game, index: number) {
+  if (store.getSnapshot().games.some((g) => g.id === game.id)) return;
+  const restored = { ...game, updatedAt: Date.now() };
+  const ok = await store.commit(
+    (list) => {
+      const next = [...list];
+      next.splice(Math.min(index, next.length), 0, restored);
+      return next;
+    },
+    { changed: [game.id] },
+  );
+  store.notify(ok ? 'Jogo restaurado.' : 'Não foi possível restaurar o jogo.');
+}
+
+// Exclui na hora, sem perguntar; o aviso oferece Desfazer por alguns segundos.
+async function removeGame(store: Store, game: Game) {
+  const index = store.getSnapshot().games.findIndex((g) => g.id === game.id);
+  const ok = await store.commit((list) => list.filter((g) => g.id !== game.id), { deleted: [game.id] });
+  if (!ok) {
+    if (store.getSnapshot().status !== 'offline') store.notify('Não foi possível excluir; o jogo foi restaurado.');
+    return;
+  }
+  store.notify(`“${game.title}” excluído.`, { label: 'Desfazer', run: () => void restoreGame(store, game, index) });
+}
+
 export function GameActionsProvider({ children }: { children: ReactNode }) {
   const store = useCollectionStore();
   const [request, setRequest] = useState<Request | null>(null);
@@ -44,37 +72,13 @@ export function GameActionsProvider({ children }: { children: ReactNode }) {
       buy: (game) => {
         if (canEdit) setRequest({ mode: 'buy', game, id: ++requestCount });
       },
+      remove: (game) => {
+        if (canEdit) void removeGame(store, game);
+      },
     }),
-    [canEdit],
+    [canEdit, store],
   );
   const close = () => setRequest(null);
-
-  // Devolve um jogo excluído à mesma posição da lista (botão Desfazer do aviso).
-  async function restore(game: Game, index: number) {
-    if (store.getSnapshot().games.some((g) => g.id === game.id)) return;
-    const restored = { ...game, updatedAt: Date.now() };
-    const ok = await store.commit(
-      (list) => {
-        const next = [...list];
-        next.splice(Math.min(index, next.length), 0, restored);
-        return next;
-      },
-      { changed: [game.id] },
-    );
-    store.notify(ok ? 'Jogo restaurado.' : 'Não foi possível restaurar o jogo.');
-  }
-
-  // Exclui na hora, sem perguntar; o aviso oferece Desfazer por alguns segundos.
-  async function remove(game: Game) {
-    close();
-    const index = store.getSnapshot().games.findIndex((g) => g.id === game.id);
-    const ok = await store.commit((list) => list.filter((g) => g.id !== game.id), { deleted: [game.id] });
-    if (!ok) {
-      if (store.getSnapshot().status !== 'offline') store.notify('Não foi possível excluir; o jogo foi restaurado.');
-      return;
-    }
-    store.notify(`“${game.title}” excluído.`, { label: 'Desfazer', run: () => void restore(game, index) });
-  }
 
   return (
     <GameActionsContext value={actions}>
@@ -90,7 +94,10 @@ export function GameActionsProvider({ children }: { children: ReactNode }) {
             wishlist={request.mode === 'add' && request.wishlist}
             searchCover={request.mode === 'edit' && request.searchCover}
             onClose={close}
-            onDelete={(game) => void remove(game)}
+            onDelete={(game) => {
+              close();
+              actions.remove(game);
+            }}
           />
         )}
       </Suspense>
