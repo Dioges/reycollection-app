@@ -146,19 +146,19 @@ function PlayingGame({ game, heading }: { game: Game; heading?: ReactNode }) {
   );
 }
 
-// A fila (quero jogar e pausados), na coluna da direita das telas largas.
+// Quero jogar e finalizados, na coluna da direita das telas largas.
 function Queue({ summary }: { summary: Overview }) {
   return (
     <div className="hidden w-56 flex-none flex-col gap-2.5 border-l border-line pl-6 lg:flex">
-      <h3 className="mt-2 text-xs text-muted">Na fila</h3>
-      <p className="flex flex-col gap-0.5" data-testid="na-fila">
+      <h3 className="mt-2 text-xs text-muted">Sua coleção</h3>
+      <p className="flex flex-col gap-0.5" data-testid="resumo-lateral">
         <span className="font-display text-[26px] leading-none font-extrabold">
           {summary.queue} <span className="font-sans text-[13px] font-normal text-muted">quero jogar</span>
         </span>
         <span className="font-display text-[26px] leading-none font-extrabold">
-          {summary.paused}{' '}
+          {summary.finished}{' '}
           <span className="font-sans text-[13px] font-normal text-muted">
-            {summary.paused === 1 ? 'pausado' : 'pausados'}
+            {summary.finished === 1 ? 'finalizado' : 'finalizados'}
           </span>
         </span>
       </p>

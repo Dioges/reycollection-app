@@ -96,7 +96,7 @@ test('"Jogando agora" destaca um jogo e o marca como finalizado', async ({ page 
   });
   const hero = page.getByRole('region', { name: 'JOGANDO AGORA' });
   await expect(hero).toContainText('Zelda'); // o que mexeu por último
-  await expect(hero.getByTestId('na-fila')).toHaveText(/^1 quero jogar\s*1 pausado$/);
+  await expect(hero.getByTestId('resumo-lateral')).toHaveText(/^1 quero jogar\s*0 finalizados$/);
 
   // Dois jogos viram carrossel: o botão é o do primeiro cartão.
   await hero
