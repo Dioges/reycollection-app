@@ -111,6 +111,24 @@
   body {
     @apply bg-page font-sans text-ink antialiased;
   }
+
+  /* O Tailwind 4 não põe mais a mãozinha nos botões. Tudo que dá para clicar a ganha aqui, num lugar só (e o que
+     está desligado mostra o "proibido"), em vez de cursor-pointer solto em cada componente. */
+  a[href],
+  button:not(:disabled),
+  select:not(:disabled),
+  summary,
+  [role='button']:not([aria-disabled='true']),
+  [role='tab'],
+  input:is([type='checkbox'], [type='radio'], [type='file']):not(:disabled),
+  label:has(input:is([type='checkbox'], [type='radio']):not(:disabled)) {
+    cursor: pointer;
+  }
+  button:disabled,
+  select:disabled,
+  input:is([type='checkbox'], [type='radio']):disabled {
+    cursor: not-allowed;
+  }
 }
 
 /* Cores de plataforma (src/lib/platformColors.ts): o componente põe as variáveis --pl-* no elemento
