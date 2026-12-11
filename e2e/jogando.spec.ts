@@ -39,7 +39,7 @@ test('com três jogos, as setas passam de um em um e param nas pontas', async ({
   await prev.click();
   await expect(position).toHaveText('2 de 3');
   // A fila continua do lado do carrossel nas telas largas.
-  await expect(hero.getByTestId('resumo-lateral')).toBeVisible();
+  await expect(hero.getByTestId('na-fila')).toBeVisible();
 });
 
 test('finalizar o jogo da vez tira ele do carrossel', async ({ page }) => {
