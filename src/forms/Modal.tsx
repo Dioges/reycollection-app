@@ -31,7 +31,8 @@ export function Modal({
     element.showModal();
     // O foco vai direto ao primeiro campo útil, no mesmo instante em que a janela abre (sem atraso que pudesse
     // tirar o foco de um campo que a pessoa já escolheu).
-    initialFocus?.current?.focus();
+    // Sem campo indicado, o foco fica na própria janela: nenhum campo recebe o cursor ao abrir.
+    (initialFocus?.current ?? element).focus();
     return () => element.close();
   }, [initialFocus]);
 
@@ -39,12 +40,13 @@ export function Modal({
     <dialog
       ref={dialog}
       aria-labelledby={labelledBy}
+      tabIndex={-1}
       // Esc: em vez de o navegador fechar sozinho, quem abriu desmonta a janela.
       onCancel={(event) => {
         event.preventDefault();
         onClose();
       }}
-      className={`m-auto max-h-[min(90dvh,860px)] overflow-y-auto rounded-2xl bg-surface p-0 text-ink shadow-2xl backdrop:bg-[#0b0e13]/60 backdrop:backdrop-blur-[2px] ${VARIANTS[variant]}`}
+      className={`m-auto focus:outline-none max-h-[min(90dvh,860px)] overflow-y-auto rounded-2xl bg-surface p-0 text-ink shadow-2xl backdrop:bg-[#0b0e13]/60 backdrop:backdrop-blur-[2px] ${VARIANTS[variant]}`}
     >
       {children}
     </dialog>

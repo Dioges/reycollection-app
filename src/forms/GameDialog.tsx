@@ -123,7 +123,7 @@ export function GameDialog({
   }
 
   return (
-    <Modal labelledBy={titleId} onClose={onClose} initialFocus={mode === 'add' ? searchRef : titleRef}>
+    <Modal labelledBy={titleId} onClose={onClose} initialFocus={mode === 'add' ? searchRef : undefined}>
       <div className="sticky top-0 z-10 flex items-center gap-3 border-b border-line bg-surface px-5 py-4 md:px-6">
         <h2 id={titleId} className="font-display text-xl font-extrabold">
           {heading}

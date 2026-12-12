@@ -80,7 +80,8 @@ test('clicar no cartão abre a edição; pelo teclado também', async ({ page })
   const form = dialog(page);
   await expect(form.getByRole('heading', { name: 'Editar jogo' })).toBeVisible();
   await expect(form.getByLabel('Título')).toHaveValue('Elden Ring');
-  await expect(form.getByLabel('Título')).toBeFocused();
+  await expect(form.getByLabel('Título')).not.toBeFocused(); // abre sem cursor em nenhum campo
+  await expect(form).toBeFocused();
   await expect(form.getByRole('button', { name: 'Excluir jogo' })).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(dialog(page)).toHaveCount(0);
